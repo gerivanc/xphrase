@@ -33,7 +33,7 @@ jobs:
 
       - name: Install package in editable mode (necessário para testes e CLI)
         run: |
-          pip install -e .    # <- ESSA LINHA É OBRIGATÓRIA
+          pip install -e .    # <- @##$$$%%¨&
 
       - name: Run unit tests
         run: |
@@ -44,20 +44,37 @@ jobs:
           echo "=== Versão ==="
           python -m xphrase.main --version
 
-          echo "=== 8 palavras (padrão) ==="
+          echo "=== Frase padrão (PT) ==="
           python -m xphrase.main
 
-          echo "=== --count 5 a 10 ==="
-          for n in 5 6 7 8 9 10; do
-            echo "→ $n palavras:"
-            python -m xphrase.main --count $n
+          echo "=== Cada idioma ==="
+          for l in pt en de mix; do
+            echo "→ $l:"
+            python -m xphrase.main --lang $l --count 3 --entropy
           done
 
-          echo "=== Faixa aleatória (5-12) ==="
-          python -m xphrase.main --min 5 --max 12
+          echo "=== Estilo xphrase + ASCII, 3 sentenças ==="
+          python -m xphrase.main --sentences 3 --style xphrase --ascii --entropy
+
+          echo "=== Tradução PT / EN / DE ==="
+          python -m xphrase.main --translate --count 2
+
+          echo "=== Estatísticas ==="
+          python -m xphrase.main --stats
 
           echo "=== Modo interativo (smoke test) ==="
-          timeout 3s python -m xphrase.main --interactive || true   # só pra garantir que inicia
+          timeout 3s python -m xphrase.main --interactive < /dev/null || true
+
+      - name: Set up Node.js (paridade da versão web)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Web data is up to date and Python == JavaScript
+        run: |
+          python tools/build_web_data.py
+          git diff --exit-code docs/xphrase-data.js || (echo "Run: python tools/build_web_data.py" && exit 1)
+          python tools/check_web_parity.py
 
       - name: Build package (wheel + sdist)
         run: |
