@@ -1,33 +1,54 @@
 {
+  "id": "/xphrase.html",
   "name": "XPhrase Generation",
   "short_name": "XPhrase",
-  "description": "Expressive phrase generator — strong, modern, and minimalist",
-  "start_url": "/",
+  "description": "Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences with exact entropy.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/xphrase.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "categories": ["security", "utilities", "education", "productivity"],
   "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon-96x96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
     {
-      "src": "/favicon-338x256.png",
-      "sizes": "338x256",
-      "type": "image/png"
-    },
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x136",
-      "type": "image/png"
-    },
-    {
-      "src": "/web-app-manifest-940x711.png",
-      "sizes": "940x711",
+      "src": "/screenshot-wide.png",
+      "sizes": "1280x800",
       "type": "image/png",
-      "purpose": "maskable"
+      "form_factor": "wide",
+      "label": "XPhrase Generation - the same idea in Portuguese, English and German"
     },
     {
-      "src": "/web-app-manifest-880x866.png",
-      "sizes": "880x866",
+      "src": "/screenshot-narrow.png",
+      "sizes": "780x1688",
       "type": "image/png",
-      "purpose": "maskable"
+      "form_factor": "narrow",
+      "label": "XPhrase Generation on mobile"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Generate a phrase",
+      "short_name": "Generate",
+      "url": "/xphrase.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Interactive README",
+      "short_name": "README",
+      "url": "/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
