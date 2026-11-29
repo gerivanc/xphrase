@@ -44,7 +44,7 @@
 
     <!-- PWA meta tags -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>XPhrase Generation - Expressive Phrase Generator</title>
+    <title>XPhrase Generation - Meaningful Phrase Generator</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -909,6 +909,130 @@
         }
         @media (prefers-reduced-motion: reduce) { .brand-mark { animation: none; } }
         @media (max-width: 600px) { .brand-mark { width: 88px; height: 88px; } }
+        /* ===== PWA: install button, terminal-style install card, toasts (xphrase.html only) ===== */
+        .pwa-app {
+            display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1rem;
+            padding: 0.45rem 1rem; border-radius: 30px; cursor: pointer;
+            background: rgba(0, 255, 0, 0.06); color: var(--primary-color);
+            border: 1px solid rgba(0, 255, 0, 0.55); font: 700 0.78rem 'Orbitron', sans-serif;
+            letter-spacing: 0.12em; box-shadow: 0 0 14px -4px var(--primary-color);
+            transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+        .pwa-app:hover { background: rgba(0, 255, 0, 0.14); box-shadow: 0 0 22px -2px var(--primary-color); transform: translateY(-1px); }
+        .pwa-app[hidden] { display: none; }
+        .pwa-app .arrow { display: inline-block; animation: pwaBob 1.6s ease-in-out infinite; }
+        @keyframes pwaBob { 50% { transform: translateY(3px); } }
+
+        .pwa-card {
+            position: fixed; z-index: 1000; right: 22px; bottom: 22px; width: min(410px, calc(100vw - 32px));
+            border-radius: 16px; overflow: hidden; color: var(--text-color);
+            background: rgba(8, 14, 10, 0.92); border: 1px solid rgba(0, 255, 0, 0.45);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 34px -10px var(--primary-color), inset 0 0 40px rgba(0, 255, 0, 0.04);
+            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+            transform: translateY(0) scale(1); opacity: 1;
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2), opacity 0.35s;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .pwa-card[hidden] { display: block; visibility: hidden; transform: translateY(calc(100% + 40px)) scale(0.96); opacity: 0; pointer-events: none; }
+        .pwa-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+        }
+        .pwa-bar {
+            display: flex; align-items: center; gap: 7px; padding: 9px 10px 9px 14px;
+            background: linear-gradient(90deg, rgba(0, 255, 0, 0.10), rgba(0, 255, 255, 0.06));
+            border-bottom: 1px solid rgba(0, 255, 0, 0.25); font-size: 0.78rem; color: rgba(0, 255, 255, 0.85);
+        }
+        .pwa-bar .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+        .pwa-bar .r { background: #ff5f57; } .pwa-bar .y { background: #febc2e; } .pwa-bar .g { background: #28c840; }
+        .pwa-path { margin-left: 6px; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .pwa-x {
+            width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
+            background: transparent; color: rgba(224, 224, 224, 0.7); font-size: 16px; line-height: 1;
+        }
+        .pwa-x:hover { background: rgba(255, 0, 60, 0.18); color: #fff; }
+        .pwa-body { position: relative; z-index: 1; padding: 16px 18px 16px; }
+        .pwa-head { display: flex; gap: 14px; align-items: center; }
+        .pwa-ico { position: relative; flex: 0 0 62px; height: 62px; }
+        .pwa-ico img { width: 62px; height: 62px; border-radius: 15px; display: block; box-shadow: 0 0 20px -4px var(--primary-color); }
+        .pwa-ico .ring { position: absolute; inset: -7px; border-radius: 50%; border: 1.5px dashed rgba(0, 255, 255, 0.45); animation: pwaSpin 14s linear infinite; }
+        .pwa-ico .ring::after {
+            content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px;
+            border-radius: 50%; background: var(--primary-color); box-shadow: 0 0 8px var(--primary-color);
+        }
+        @keyframes pwaSpin { to { transform: rotate(360deg); } }
+        .pwa-cmd { font-size: 0.8rem; color: var(--primary-color); white-space: nowrap; overflow: hidden; }
+        .pwa-cmd .ps { color: var(--secondary-color); }
+        .pwa-caret { display: inline-block; width: 7px; height: 0.95em; margin-left: 2px; vertical-align: -2px; background: var(--primary-color); animation: pwaBlink 1.05s steps(1) infinite; }
+        @keyframes pwaBlink { 50% { opacity: 0; } }
+        .pwa-title {
+            margin: 3px 0 2px; font: 900 1.02rem 'Orbitron', sans-serif; letter-spacing: 0.06em;
+            color: var(--primary-color); text-shadow: 0 0 10px rgba(0, 255, 0, 0.55);
+        }
+        .pwa-dev { font-size: 0.8rem; color: rgba(224, 224, 224, 0.7); }
+        .pwa-bubble {
+            position: relative; margin: 16px 0 12px; padding: 11px 13px 11px 13px; border-radius: 12px;
+            background: rgba(0, 255, 255, 0.05); border: 1px solid rgba(0, 255, 255, 0.35); min-height: 3.6em;
+        }
+        .pwa-bubble::before {
+            content: ""; position: absolute; left: 22px; bottom: -8px; width: 14px; height: 14px; transform: rotate(45deg);
+            background: rgb(8, 16, 14); border-right: 1px solid rgba(0, 255, 255, 0.35); border-bottom: 1px solid rgba(0, 255, 255, 0.35);
+        }
+        .pwa-bubble small { display: block; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--secondary-color); margin-bottom: 3px; text-transform: uppercase; }
+        .pwa-phrase { font-size: 0.92rem; color: #eafff0; line-height: 1.4; }
+        .pwa-msg { margin: 14px 0 10px; font-size: 0.86rem; line-height: 1.5; color: var(--text-color); }
+        .pwa-howto { margin: -2px 0 10px; padding: 8px 10px; border-radius: 10px; font-size: 0.82rem; background: rgba(255, 204, 0, 0.07); border: 1px dashed rgba(255, 204, 0, 0.55); }
+        .pwa-howto[hidden] { display: none; }
+        .pwa-howto b { color: #ffcc00; }
+        .pwa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+        .pwa-chips li { font-size: 0.74rem; padding: 3px 9px; border-radius: 20px; background: rgba(0, 255, 0, 0.06); border: 1px solid rgba(0, 255, 0, 0.3); }
+        .pwa-actions { display: flex; gap: 8px; align-items: center; }
+        .pwa-actions .go {
+            flex: 1; height: 40px; border: 0; border-radius: 10px; cursor: pointer; color: #001a06;
+            font: 900 0.8rem 'Orbitron', sans-serif; letter-spacing: 0.1em;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 0 18px -4px var(--primary-color);
+        }
+        .pwa-actions .go:hover { filter: brightness(1.12); }
+        .pwa-actions .later {
+            height: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer; background: transparent;
+            color: rgba(224, 224, 224, 0.75); border: 1px solid rgba(0, 255, 0, 0.3); font: 0.8rem 'Share Tech Mono', monospace;
+        }
+        .pwa-actions .later:hover { color: #fff; border-color: var(--primary-color); }
+        .pwa-lang { display: inline-flex; border: 1px solid rgba(0, 255, 255, 0.4); border-radius: 20px; overflow: hidden; }
+        .pwa-lang button { border: 0; background: transparent; color: rgba(224, 224, 224, 0.75); font: 700 0.68rem 'Share Tech Mono', monospace; padding: 5px 7px; cursor: pointer; }
+        .pwa-lang button[aria-pressed="true"] { background: var(--secondary-color); color: #001a1a; }
+        .pwa-card button:focus-visible, .pwa-app:focus-visible { outline: 2px dashed var(--secondary-color); outline-offset: 2px; }
+        .pwa-toast {
+            position: fixed; z-index: 1001; left: 50%; bottom: 26px; transform: translate(-50%, 0);
+            padding: 11px 18px; border-radius: 30px; max-width: calc(100vw - 24px); text-align: center;
+            background: rgba(8, 14, 10, 0.95); border: 1px solid var(--primary-color); color: var(--text-color);
+            font: 0.88rem 'Share Tech Mono', monospace; box-shadow: 0 0 24px -6px var(--primary-color);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+        .pwa-toast[hidden] { display: block; opacity: 0; transform: translate(-50%, 30px); pointer-events: none; }
+        @media (max-width: 600px) {
+            .pwa-card { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; }
+            .pwa-toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+        }
+        /* isolate the card from the page's global h2 / list decorations */
+        .pwa-card h2.pwa-title { text-align: left; font-size: 1.02rem; margin: 3px 0 2px; padding: 0; border: 0; }
+        .pwa-card h2.pwa-title::before, .pwa-card h2.pwa-title::after, .pwa-chips li::before, .pwa-chips li::after { content: none; display: none; }
+        .pwa-chips li { padding-left: 9px; margin: 0; }
+        @media (max-width: 600px) {
+            .pwa-card { max-height: calc(100vh - 24px); overflow-y: auto; }
+            .pwa-body { padding: 13px 14px 14px; }
+            .pwa-card h2.pwa-title { font-size: 0.92rem; }
+            .pwa-msg { font-size: 0.8rem; margin: 10px 0 8px; }
+            .pwa-bubble { margin: 12px 0 10px; }
+            .pwa-phrase { font-size: 0.84rem; }
+            .pwa-ico, .pwa-ico img { flex-basis: 52px; width: 52px; height: 52px; }
+        }
+        @media (display-mode: standalone), (display-mode: window-controls-overlay) { .pwa-app { display: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .pwa-card, .pwa-toast { transition: none; }
+            .pwa-ico .ring, .pwa-caret, .pwa-app .arrow { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -926,6 +1050,7 @@
         <img class="brand-mark" src="brand/xphrase-mark-transparent.svg" width="120" height="120" alt="XPhrase Generation logo">
         <h1 class="glitch" data-text="XPHRASE GENERATION">XPHRASE GENERATION</h1>
         <p class="tagline">Meaningful phrases in Portuguese, English and German — memorable, grammatical and measurable</p>
+        <button type="button" class="pwa-app" id="pwaApp" title="Install XPhrase as an app" aria-label="Install XPhrase as an app" hidden><span class="arrow" aria-hidden="true">⤓</span><span class="txt">INSTALL APP</span></button>
     </header>
     
     <div class="container">
@@ -1175,6 +1300,357 @@
                 createMatrix();
             });
         });
+    </script>
+    <!-- PWA install card (PT / EN / DE). Shown by the PWA script at the end of this page. -->
+    <aside class="pwa-card" id="pwaCard" role="dialog" aria-modal="false" aria-labelledby="pwaTitle" aria-describedby="pwaMsg" hidden>
+        <div class="pwa-bar">
+            <span class="dot r" aria-hidden="true"></span><span class="dot y" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
+            <span class="pwa-path" id="pwaPath">~/xphrase — install</span>
+            <button type="button" class="pwa-x" id="pwaClose" aria-label="Close" title="Close">✕</button>
+        </div>
+        <div class="pwa-body">
+            <div class="pwa-head">
+                <div class="pwa-ico" aria-hidden="true"><span class="ring"></span><img src="icon-192.png" alt="" width="62" height="62"></div>
+                <div>
+                    <div class="pwa-cmd" aria-hidden="true"><span class="ps">$</span> <span id="pwaCmd"></span><span class="pwa-caret"></span></div>
+                    <h2 class="pwa-title" id="pwaTitle">Install XPhrase</h2>
+                    <div class="pwa-dev" id="pwaDev">💻 on this computer</div>
+                </div>
+            </div>
+            <div class="pwa-bubble" aria-live="off">
+                <small id="pwaPreviewLabel">Generated offline, right now</small>
+                <div class="pwa-phrase" id="pwaPhrase"></div>
+            </div>
+            <p class="pwa-msg" id="pwaMsg"></p>
+            <p class="pwa-howto" id="pwaHowto" hidden></p>
+            <ul class="pwa-chips" id="pwaChips"></ul>
+            <div class="pwa-actions">
+                <button type="button" class="go" id="pwaGo">INSTALL</button>
+                <button type="button" class="later" id="pwaLater">Not now</button>
+                <div class="pwa-lang" role="group" aria-label="Idioma / Language / Sprache">
+                    <button type="button" data-lang="pt" aria-pressed="false">PT</button>
+                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                    <button type="button" data-lang="de" aria-pressed="false">DE</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+    <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+    /*
+     * XPhrase Generation - Progressive Web App support (this page only)
+     * ------------------------------------------------------------------
+     * 1. Registers sw.js with scope "./xphrase": the generator becomes
+     *    installable and works 100% offline (the grammar engine is local).
+     *    The Interactive README (index.html) is outside that scope.
+     * 2. Shows a terminal-style install card in Portuguese, English or German
+     *    (follows the browser, switchable, remembered), with a live phrase
+     *    preview generated by the same offline engine:
+     *      - Chromium (Chrome, Edge, Opera, Samsung Internet, Brave...): native
+     *        prompt captured from `beforeinstallprompt`.
+     *      - iOS / iPadOS: "Share -> Add to Home Screen" instructions.
+     *      - Safari on macOS: "File -> Add to Dock" instructions.
+     *      - Other browsers without the install API (Firefox...): menu hint.
+     * 3. Never shows the card inside the installed app, remembers "Not now"
+     *    for 7 days and keeps an "INSTALL APP" button in the header.
+     * 4. App shortcuts / deep links: ?lang=pt|en|de|mix|all, ?style=xphrase,
+     *    ?sentences=1-3, ?count=1-10, ?ascii=1 preset the generator.
+     */
+    (function () {
+        'use strict';
+
+        // ---------------------------------------------------------- deep links
+        (function applyUrlPresets() {
+            const q = new URLSearchParams(location.search);
+            const set = (id, value, allowed) => {
+                const el = document.getElementById(id);
+                if (el && value !== null && allowed.includes(value)) { el.value = value; }
+            };
+            set('langSelect', q.get('lang'), ['pt', 'en', 'de', 'mix', 'all']);
+            set('styleSelect', q.get('style'), ['natural', 'xphrase']);
+            set('sentenceCount', q.get('sentences'), ['1', '2', '3']);
+            set('phraseCount', q.get('count'), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+            if (q.get('ascii') === '1') { document.getElementById('asciiOnly').checked = true; }
+            if (document.getElementById('langSelect').value === 'all') {
+                document.getElementById('styleSelect').disabled = true;
+                document.getElementById('sentenceCount').disabled = true;
+            }
+        })();
+
+        const DISMISS_KEY = 'xphrase:pwa-dismissed-at';
+        const LANG_KEY = 'xphrase:pwa-lang';
+        const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+        const SHOW_DELAY_MS = 5000;                 // let the first phrase land before asking
+        const APP_ORIGIN = 'https://xphrase.gerivan.me';
+
+        const T = {
+            pt: {
+                path: '~/xphrase — instalar',
+                cmd: { laptop: 'xphrase --install --desktop', phone: 'xphrase --install --mobile', tablet: 'xphrase --install --tablet' },
+                title: 'Leve o XPhrase com você',
+                dev: { laptop: '💻 neste computador', phone: '📱 neste smartphone', tablet: '📱 neste tablet' },
+                preview: 'Gerada agora, sem internet',
+                msg: 'Instale o XPhrase como aplicativo: ele abre em janela própria e gera frases com sentido mesmo offline — nada sai do seu dispositivo.',
+                chips: ['🪟 Janela própria', '✈️ Funciona offline', '🔒 100% local', '🇧🇷🇬🇧🇩🇪 3 idiomas'],
+                install: 'INSTALAR', gotIt: 'ENTENDI', later: 'Agora não', close: 'Fechar',
+                app: 'INSTALAR APP', appTitle: 'Instalar o XPhrase como aplicativo',
+                howto: {
+                    ios: 'Para instalar: toque em Compartilhar <b>⬆︎</b> e depois em <b>“Adicionar à Tela de Início”</b>.',
+                    macSafari: 'Para instalar: na barra de menus do Safari escolha <b>Arquivo → “Adicionar ao Dock”</b>.',
+                    manual: 'Para instalar: abra o menu do navegador e escolha <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> (se disponível).'
+                },
+                installed: '✅ XPhrase instalado! Procure o ícone do balão entre os seus aplicativos.',
+                offline: '✈️ Você está offline — o gerador continua funcionando, 100% local.',
+                online: '🌐 Conexão restabelecida.'
+            },
+            en: {
+                path: '~/xphrase — install',
+                cmd: { laptop: 'xphrase --install --desktop', phone: 'xphrase --install --mobile', tablet: 'xphrase --install --tablet' },
+                title: 'Take XPhrase with you',
+                dev: { laptop: '💻 on this computer', phone: '📱 on this smartphone', tablet: '📱 on this tablet' },
+                preview: 'Generated right now, offline',
+                msg: 'Install XPhrase as an app: it opens in its own window and creates meaningful phrases even offline — nothing ever leaves your device.',
+                chips: ['🪟 Own window', '✈️ Works offline', '🔒 100% local', '🇧🇷🇬🇧🇩🇪 3 languages'],
+                install: 'INSTALL', gotIt: 'GOT IT', later: 'Not now', close: 'Close',
+                app: 'INSTALL APP', appTitle: 'Install XPhrase as an app',
+                howto: {
+                    ios: 'To install: tap the Share button <b>⬆︎</b>, then <b>“Add to Home Screen”</b>.',
+                    macSafari: 'To install: in the Safari menu bar choose <b>File → “Add to Dock”</b>.',
+                    manual: 'To install: open your browser menu and choose <b>“Install app”</b> or <b>“Add to Home screen”</b> (if available).'
+                },
+                installed: '✅ XPhrase installed! Look for the speech-bubble icon among your apps.',
+                offline: '✈️ You are offline — the generator keeps working, 100% local.',
+                online: '🌐 Back online.'
+            },
+            de: {
+                path: '~/xphrase — installieren',
+                cmd: { laptop: 'xphrase --install --desktop', phone: 'xphrase --install --mobile', tablet: 'xphrase --install --tablet' },
+                title: 'Nimm XPhrase mit',
+                dev: { laptop: '💻 auf diesem Computer', phone: '📱 auf diesem Smartphone', tablet: '📱 auf diesem Tablet' },
+                preview: 'Gerade eben erzeugt, offline',
+                msg: 'Installiere XPhrase als App: eigenes Fenster und sinnvolle Sätze auch ohne Internet — nichts verlässt dein Gerät.',
+                chips: ['🪟 Eigenes Fenster', '✈️ Offline nutzbar', '🔒 100 % lokal', '🇧🇷🇬🇧🇩🇪 3 Sprachen'],
+                install: 'INSTALLIEREN', gotIt: 'VERSTANDEN', later: 'Später', close: 'Schließen',
+                app: 'APP INSTALLIEREN', appTitle: 'XPhrase als App installieren',
+                howto: {
+                    ios: 'So geht’s: Tippe auf Teilen <b>⬆︎</b> und dann auf <b>„Zum Home-Bildschirm“</b>.',
+                    macSafari: 'So geht’s: Wähle in der Safari-Menüleiste <b>Ablage → „Zum Dock hinzufügen“</b>.',
+                    manual: 'So geht’s: Öffne das Browsermenü und wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> (falls verfügbar).'
+                },
+                installed: '✅ XPhrase installiert! Suche das Sprechblasen-Symbol unter deinen Apps.',
+                offline: '✈️ Du bist offline — der Generator läuft weiter, 100 % lokal.',
+                online: '🌐 Wieder online.'
+            }
+        };
+
+        const $ = (id) => document.getElementById(id);
+        const card = $('pwaCard'), goBtn = $('pwaGo'), laterBtn = $('pwaLater');
+        const closeBtn = $('pwaClose'), appBtn = $('pwaApp'), toast = $('pwaToast');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let deferredPrompt = null; // saved `beforeinstallprompt` event
+        let mode = null;           // 'prompt' | 'ios' | 'macSafari' | 'manual'
+        let lastFocus = null, previewTimer = null, typeTimer = null, toastTimer = null;
+
+        function storageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+        function storageSet(key, value) { try { window.localStorage.setItem(key, value); } catch (e) { /* private mode */ } }
+
+        function isStandalone() {
+            return ['standalone', 'minimal-ui', 'window-controls-overlay', 'fullscreen']
+                .some((m) => window.matchMedia('(display-mode: ' + m + ')').matches) ||
+                window.navigator.standalone === true; // iOS Safari
+        }
+        function recentlyDismissed() {
+            const at = Number(storageGet(DISMISS_KEY));
+            return Number.isFinite(at) && at > 0 && (Date.now() - at) < SNOOZE_MS;
+        }
+        function rememberDismissal() { storageSet(DISMISS_KEY, String(Date.now())); }
+        function isIOS() {
+            const ua = navigator.userAgent || '';
+            return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        }
+        function isMacSafari() {
+            const ua = navigator.userAgent || '';
+            return /Macintosh/.test(ua) && /Safari\//.test(ua) &&
+                   !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua) && navigator.maxTouchPoints <= 1;
+        }
+        function deviceKind() {
+            const ua = navigator.userAgent || '';
+            if (/iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ||
+                (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'tablet';
+            if (/Mobi|iPhone|iPod|Android/.test(ua)) return 'phone';
+            return 'laptop';
+        }
+
+        const stored = storageGet(LANG_KEY);
+        const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+        let lang = T[stored] ? stored : (browserLang.startsWith('pt') ? 'pt' : browserLang.startsWith('de') ? 'de' : 'en');
+
+        // ------------------------------------------------------------ effects
+        function typeInto(el, text, speed, done) {
+            clearTimeout(typeTimer);
+            if (reduceMotion) { el.textContent = text; if (done) done(); return; }
+            let i = 0;
+            el.textContent = '';
+            (function step() {
+                el.textContent = text.slice(0, ++i);
+                if (i < text.length) { typeTimer = setTimeout(step, speed); } else if (done) { done(); }
+            })();
+        }
+
+        function nextPreview() {
+            clearTimeout(previewTimer);
+            if (!window.XPhrase || card.hidden) return;
+            const phrase = window.XPhrase.generate({ lang: lang }).text;
+            typeInto($('pwaPhrase'), phrase, 22, () => { previewTimer = setTimeout(nextPreview, 3800); });
+        }
+
+        // ------------------------------------------------------------ render
+        function render(animate) {
+            const t = T[lang], kind = deviceKind();
+            card.lang = lang === 'pt' ? 'pt-BR' : lang;
+            $('pwaPath').textContent = t.path;
+            $('pwaTitle').textContent = t.title;
+            $('pwaDev').textContent = t.dev[kind];
+            $('pwaPreviewLabel').textContent = t.preview;
+            $('pwaMsg').textContent = t.msg;
+            $('pwaChips').replaceChildren(...t.chips.map((c) => {
+                const li = document.createElement('li'); li.textContent = c; return li;
+            }));
+            const howto = $('pwaHowto');
+            if (mode && mode !== 'prompt') {
+                howto.innerHTML = t.howto[mode] || t.howto.manual; // static, trusted strings only
+                howto.hidden = false;
+                goBtn.textContent = t.gotIt;
+            } else {
+                howto.hidden = true;
+                goBtn.textContent = t.install;
+            }
+            laterBtn.textContent = t.later;
+            closeBtn.setAttribute('aria-label', t.close);
+            closeBtn.title = t.close;
+            card.querySelectorAll('.pwa-lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+            if (appBtn) {
+                appBtn.title = t.appTitle;
+                appBtn.setAttribute('aria-label', t.appTitle);
+                appBtn.querySelector('.txt').textContent = t.app;
+            }
+            if (animate) {
+                clearTimeout(typeTimer);
+                typeInto($('pwaCmd'), t.cmd[kind], 38, nextPreview);
+            }
+        }
+
+        function availableMode() {
+            if (isStandalone()) return null;
+            if (deferredPrompt) return 'prompt';
+            if (isIOS()) return 'ios';
+            if (isMacSafari()) return 'macSafari';
+            if (!('onbeforeinstallprompt' in window)) return 'manual';
+            return null; // Chromium without the event: already installed or not installable
+        }
+
+        function refreshAppButton() { if (appBtn) appBtn.hidden = !availableMode(); }
+
+        function showCard(force) {
+            if (isStandalone()) return;
+            if (!force && recentlyDismissed()) return;
+            mode = availableMode();
+            if (!mode) return;
+            lastFocus = document.activeElement;
+            card.hidden = false;
+            render(true);
+            if (force) goBtn.focus({ preventScroll: true });
+        }
+
+        function hideCard(remember) {
+            if (card.hidden) return;
+            if (remember) rememberDismissal();
+            card.hidden = true;
+            clearTimeout(previewTimer);
+            clearTimeout(typeTimer);
+            if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
+        }
+
+        function showToast(text) {
+            toast.textContent = text;
+            toast.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
+        }
+
+        // ------------------------------------------- 1. service worker
+        const manifestLink = document.querySelector('link[rel="manifest"]');
+        const ownOrigin = location.origin === APP_ORIGIN ||
+            (manifestLink && new URL(manifestLink.href, location.href).origin === location.origin) ||
+            /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        if ('serviceWorker' in navigator && window.isSecureContext && ownOrigin) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './xphrase' })
+                    .catch((err) => console.warn('XPhrase: service worker registration failed:', err));
+            });
+        }
+
+        render(false);
+
+        card.querySelectorAll('.pwa-lang button').forEach((b) => b.addEventListener('click', () => {
+            lang = T[b.dataset.lang] ? b.dataset.lang : 'en';
+            storageSet(LANG_KEY, lang);
+            render(true);
+        }));
+
+        // ------------------------------------------- 2. install flows
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault(); // our card instead of the mini-infobar
+            deferredPrompt = event;
+            refreshAppButton();
+            if (!card.hidden) { mode = 'prompt'; render(false); }
+        });
+
+        goBtn.addEventListener('click', async () => {
+            if (mode === 'prompt' && deferredPrompt) {
+                const promptEvent = deferredPrompt;
+                deferredPrompt = null; // a prompt can only be used once
+                hideCard(false);
+                try {
+                    await promptEvent.prompt();
+                    const choice = await promptEvent.userChoice;
+                    if (choice && choice.outcome === 'dismissed') rememberDismissal();
+                } catch (err) {
+                    console.warn('XPhrase: install prompt failed:', err);
+                }
+                refreshAppButton();
+            } else {
+                hideCard(true); // instruction-only modes: the visitor has read how to install
+            }
+        });
+        laterBtn.addEventListener('click', () => hideCard(true));
+        closeBtn.addEventListener('click', () => hideCard(true));
+        if (appBtn) appBtn.addEventListener('click', () => (card.hidden ? showCard(true) : hideCard(false)));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !card.hidden) hideCard(true);
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            hideCard(false);
+            refreshAppButton();
+            showToast(T[lang].installed);
+        });
+
+        // ------------------------------------------- 3. offline awareness
+        window.addEventListener('offline', () => showToast(T[lang].offline));
+        window.addEventListener('online', () => showToast(T[lang].online));
+
+        window.addEventListener('load', () => {
+            refreshAppButton();
+            setTimeout(() => {
+                refreshAppButton();
+                if (card.hidden) showCard(false);
+            }, SHOW_DELAY_MS);
+        });
+    })();
     </script>
 </body>
 </html>
