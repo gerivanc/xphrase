@@ -5,10 +5,10 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="xphrase",
-    version="1.0.4",
+    version="2.0.0",
     author="Gerivanc",
     author_email="your-email@example.com",
-    description="Expressive phrase generator, strong, modern and minimalist",
+    description="Meaningful, memorable phrase generator in Portuguese, English and German, with exact entropy",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/gerivanc/xphrase",
@@ -30,6 +30,7 @@ setup(
     entry_points={
         "console_scripts": [
             "xphrase-generate=xphrase.main:main",
+            "xphrase=xphrase.main:main",
         ],
     },
     include_package_data=True,
