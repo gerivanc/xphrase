@@ -113,86 +113,603 @@ App shortcuts (right-click / long-press the icon) open the generator preset in P
 ---
 
 # 📋 Requirements
-- Python 3.8+
-- No external dependencies
-- Works on:
-  - ✅ Linux (Debian, Ubuntu, Arch, etc.)
-  - ✅ Windows (PowerShell, CMD)
+- **Python 3.8+** — nothing else (standard library only, no `pip install` needed)
+- **Git** to clone the repository
+- Tested on:
+  - ✅ Linux — Kali, Debian, Ubuntu, Parrot, Arch (including WSL)
+  - ✅ macOS
+  - ✅ Windows — PowerShell and CMD
+
+Check your Python version:
+
+```bash
+python3 --version        # Linux / macOS
+py --version             # Windows
+```
 
 ---
 
 # 💾 Installation
-1. No additional dependencies are required, as the project uses only Python standard libraries.
-2. Ensure you have Python 3.8 or higher installed.
-3. Clone the repository:
-
-```
+```bash
 git clone https://github.com/gerivanc/xphrase.git
 cd xphrase
+python3 run.py
 ```
+
+That's it — if a phrase appears, everything works:
+
+```
+A internet pode unir culturas sem fronteiras.
+```
+
+> 💡 **Always start commands with `python3 run.py`** (Windows: `py run.py` or `python run.py`), from inside the `xphrase` folder. It works right after cloning, with no permissions, virtual environments or extra packages.
+
+> ⚠️ **PyPI:** `pip install xphrase` still installs the old **v1.0.4** (random words, different options). Until v2.0.0 is published there, use the repository as shown above.
 
 ---
 
 # 📟 Command Line Interface
-After installation, open the repository folder and use any of the launchers below (`./run.py`, `./gerar`, `./xphrase.sh` or `PYTHONPATH=src python src/xphrase/main.py`). If you installed with `pip install xphrase`, just type `xphrase`.
 
-| Option | Description |
+This section is a complete guide to generating phrases from the terminal: what each mode does, how to combine options, how to read the output and which configuration fits each purpose. Every output shown here comes from real runs. Phrases are random (cryptographically secure RNG), so yours will be different every time.
+
+**In this section**
+- [🚀 Quick start](#-quick-start)
+- [🧭 Ways to launch XPhrase](#-ways-to-launch-xphrase)
+- [⚙️ All options](#️-all-options)
+- [🧬 Anatomy of a phrase](#-anatomy-of-a-phrase)
+- [📚 Generation modes, one by one](#-generation-modes-one-by-one)
+- [📋🔘 Interactive mode, step by step](#-interactive-mode-step-by-step)
+- [📊 Reading the entropy report](#-reading-the-entropy-report)
+- [🍳 Recipes: which command for which purpose](#-recipes-which-command-for-which-purpose)
+- [🪟 Windows](#-windows)
+- [❓ Troubleshooting](#-troubleshooting)
+
+---
+
+## 🚀 Quick start
+Inside the project folder, these three commands show the three main ways of using XPhrase:
+
+```bash
+python3 run.py --lang en --count 5
+python3 run.py --translate
+python3 run.py --interactive
+```
+
+```
+┌──(kaliuser㉿LENOVO-LOQ)-[~/xphrase]
+└─$ python3 run.py --lang en --count 5
+Education finds better paths every day.
+Hope finds new connections over time.
+Science can open countless possibilities every day.
+Persistence creates new connections little by little.
+Creativity can find unexpected paths over time.
+
+└─$ python3 run.py --translate
+PT  O conhecimento abre portas inesperadas pouco a pouco.
+EN  Knowledge opens unexpected doors little by little.
+DE  Das Wissen öffnet nach und nach unerwartete Türen.
+
+└─$ python3 run.py --interactive
+XPhrase Generation v2.0.0 - meaningful phrases in PT / EN / DE
+============================================================
+
+Options:
+1. Generate a phrase
+2. Generate multiple phrases
+3. Same idea in Portuguese, English and German
+4. Show combinatorial statistics
+5. Exit
+
+Enter your choice (1-5):
+```
+
+1. **Five English phrases**, one per line.
+2. **One idea in three languages**: the same sentence realized in Portuguese, English and German, each with its own grammar (note the German word order: *nach und nach* comes before the object and the verb *öffnet* stays in second position).
+3. **The interactive menu**, which asks questions instead of requiring options. See [Interactive mode, step by step](#-interactive-mode-step-by-step).
+
+---
+
+## 🧭 Ways to launch XPhrase
+All launchers run exactly the same program and accept exactly the same options.
+
+| Command | Works right after `git clone`? | Notes |
+|---|---|---|
+| `python3 run.py …` | ✅ Always | **Recommended.** No permissions or environment variables needed |
+| `./run.py …` | After `chmod +x run.py` | Same as above, shorter to type |
+| `./gerar …` | After `chmod +x gerar` | Portuguese alias of `run.py` |
+| `./xphrase.sh …` | After `chmod +x xphrase.sh` | Bash launcher; works from any directory |
+| `PYTHONPATH=src python3 src/xphrase/main.py …` | ✅ Always | Runs the module directly (developer style) |
+| `py run.py …` | ✅ Windows | Use `python run.py …` if `py` is not available |
+
+Enable the short launchers once (Linux / macOS / WSL):
+
+```bash
+./run.py --Interactive
+```
+
+Real example using four launchers in a row:
+
+```
+┌──(kaliuser㉿LENOVO-LOQ)-[~/xphrase]
+└─$ ./run.py --interactive
+XPhrase Generation v2.0.0 - meaningful phrases in PT / EN / DE
+...
+Enter your choice (1-5): 5
+Goodbye!
+
+└─$ PYTHONPATH=src python src/xphrase/main.py --lang en
+Reading opens new doors over time.
+
+└─$ ./xphrase.sh --translate
+PT  O conhecimento abre oportunidades maravilhosas sem fronteiras.
+EN  Knowledge opens wonderful opportunities without borders.
+DE  Das Wissen öffnet ohne Grenzen wunderbare Chancen.
+
+└─$ ./gerar --count 3
+A tecnologia vai moldar o futuro de maneira inevitável.
+O diálogo vai abrir novos caminhos sem fronteiras.
+A inovação vai abrir melhores mundos com o tempo.
+```
+
+> On Kali, Debian and Ubuntu the `python` command may not exist; use `python3`. Without `chmod +x`, the `./` launchers answer `Permission denied`, but `python3 run.py` keeps working.
+
+---
+
+## ⚙️ All options
+
+| Option | Short | Accepted values | Default | What it does |
+|---|---|---|---|---|
+| `--lang` | `-l` | `pt` `en` `de` `mix` | `pt` | Language of the phrase. `mix` draws a random language for each sentence |
+| `--count` | `-n` | `1` to `20` | `1` | Number of phrases, one per line |
+| `--sentences` | `-s` | `1` to `3` | `1` | Sentences joined in each phrase. Each one adds 16.75 bits |
+| `--style` | — | `natural` `xphrase` | `natural` | `natural`: readable sentence. `xphrase`: words joined by random symbol + digit, last letter uppercase |
+| `--ascii` | — | — | off | Replaces accented letters: `ç→c`, `ã→a`, `é→e`, `ä→ae`, `ö→oe`, `ü→ue`, `ß→ss` |
+| `--translate` | `-t` | — | off | Prints the same idea in PT, EN and DE (combine with `--count` and `--ascii`) |
+| `--entropy` | `-e` | — | off | Adds the exact entropy and crack-time estimates under each phrase |
+| `--stats` | — | — | — | Prints the size of the sentence space and exits |
+| `--interactive` | `-i` | — | — | Opens the question-based menu |
+| `--version` | — | — | — | Prints `XPhrase Generation v2.0.0` |
+| `--help` | `-h` | — | — | Prints the built-in help |
+
+- Options can be written in any order and combined freely: `python3 run.py -l de -n 3 -s 2 -e`.
+- Short and long forms are equivalent: `-n 5` = `--count 5`.
+- Invalid values never generate a phrase; they print an error and exit (see [Troubleshooting](#-troubleshooting)).
+
+---
+
+## 🧬 Anatomy of a phrase
+XPhrase does not glue random words. Every sentence is built from a **semantic frame**: a blueprint in which each slot is filled from a list of words that make sense together. The same choices are then written in each language with its own grammar.
+
+```
+O conhecimento │ vai   │ abrir │ portas │ inesperadas │ pouco a pouco.
+Knowledge      │ will  │ open  │ unexpected doors     │ little by little.
+Das Wissen     │ wird  │ nach und nach │ unerwartete Türen │ öffnen.
+   subject       tense    verb    object + adjective     ending
+```
+
+| Slot | Example values | Grammar handled automatically |
+|---|---|---|
+| **Subject** | knowledge, curiosity, music, artificial intelligence, the internet, cryptography… | Article and gender: *o conhecimento*, *a música*, *das Wissen*, *die Musik* |
+| **Tense** | present · future · "can" | *abre / vai abrir / pode abrir* · *opens / will open / can open* · *öffnet / wird … öffnen / kann … öffnen* |
+| **Verb** | open, reveal, create, find, transform, connect, protect, build… | German separable verbs: *baut … auf* |
+| **Adjective** (optional) | new, unexpected, countless, wonderful, infinite, better… | Agreement and position: *novas portas*, *portas inesperadas*, *neue Türen* |
+| **Object** | doors, paths, horizons, the world, lives, our data, bridges… | Plural/singular, definite/indefinite (German word order depends on it) |
+| **Ending** (optional) | every day, step by step, without borders, in an inevitable way… | Position in the sentence per language |
+
+Besides "subject + verb + object", there are proverb-like families:
+
+| Family | Portuguese | English | German |
+|---|---|---|---|
+| Key to | O esforço é a chave do sucesso. | Effort is the key to success. | Fleiß ist der Schlüssel zum Erfolg. |
+| Without… | Sem curiosidade não há descoberta. | Without curiosity there is no discovery. | Ohne Neugier gibt es keine Entdeckung. |
+| Where there is… | Onde há paciência, há sabedoria. | Where there is patience, there is wisdom. | Wo Geduld ist, ist auch Weisheit. |
+| Every … begins | Toda grande descoberta começa com uma pergunta. | Every great discovery begins with a question. | Jede große Entdeckung beginnt mit einer Frage. |
+| Thanks to… | Graças à internet, as pessoas podem aprender em qualquer lugar. | Thanks to the internet, people can learn anywhere. | Dank des Internets können Menschen überall lernen. |
+| No longer a barrier | Graças à internet, a distância já não é uma barreira. | Thanks to the internet, distance is no longer a barrier. | Dank des Internets ist die Entfernung keine Barriere mehr. |
+
+In total there are **18 frames** and **109,953 distinct sentences per language** (`python3 run.py --stats`).
+
+---
+
+## 📚 Generation modes, one by one
+
+### 1️⃣ Single phrase (default)
+**What it does:** one sentence in Portuguese, natural style.
+
+```bash
+python3 run.py
+```
+```
+A internet pode unir culturas sem fronteiras.
+```
+
+**Use it for:** a quick motto, a writing prompt, a password hint. Alone it has 16.75 bits, so it is **not** a password (see [entropy](#-reading-the-entropy-report)).
+
+---
+
+### 2️⃣ Several phrases at once (`--count`)
+**What it does:** generates 1 to 20 independent phrases, one per line, so you can pick the one you like best.
+
+```bash
+python3 run.py --lang en --count 5
+```
+```
+Education finds better paths every day.
+Hope finds new connections over time.
+Science can open countless possibilities every day.
+Persistence creates new connections little by little.
+Creativity can find unexpected paths over time.
+```
+
+> 💡 Choosing your favorite from a list is convenient, but each pick you make by taste slightly reduces randomness. For passwords, use the first phrase generated.
+
+---
+
+### 3️⃣ Choosing the language (`--lang`)
+
+| Value | Result |
 |---|---|
-| `-l, --lang pt\|en\|de\|mix` | Language (default `pt`); `mix` picks a random language per sentence |
-| `-n, --count N` | Number of phrases (1–20) |
-| `-s, --sentences N` | Sentences per phrase (1–3) — more sentences, more entropy |
-| `--style natural\|xphrase` | Readable sentence, or words joined by random symbol+digit pairs |
-| `--ascii` | Remove accents and umlauts |
-| `-t, --translate` | Show the same sentence in PT, EN and DE |
-| `-e, --entropy` | Print the exact entropy and crack-time estimates |
-| `--stats` | Print the size of the sentence space per frame |
-| `-i, --interactive` | Interactive menu |
-| `--version` | Show the version |
+| `pt` | Brazilian Portuguese (default) |
+| `en` | English |
+| `de` | German |
+| `mix` | Each sentence in a random language (+1.58 bits per sentence) |
 
-### 📏✨ One phrase in Portuguese (default)
+```bash
+python3 run.py --lang de --count 3
 ```
-./run.py
-A leitura alimenta a alma todos os dias.
+```
+Die künstliche Intelligenz kann ohne Grenzen wunderbare Chancen öffnen.
+Die Freundlichkeit kann jeden Tag ferne Nationen vereinen.
+Die Beharrlichkeit kann unendliche Türen öffnen.
 ```
 
-### 🇬🇧 Five phrases in English
+```bash
+python3 run.py --lang mix --count 3
 ```
-./run.py --lang en --count 5
 ```
-
-### 🇩🇪 Two German sentences in one passphrase, with entropy
-```
-./run.py --lang de --sentences 2 --entropy
-Die Musik verbindet ohne Grenzen ferne Kulturen. Ohne Neugier gibt es keine Entdeckung.
-  entropy : 33.5 bits (fair - only behind rate limiting / 2FA)
-  offline : 1.2 seconds to exhaust at 10 billion guesses/s
-  online  : 139.9 days to exhaust at 1,000 guesses/s
+Time can open better perspectives.
+Courage can find new solutions in an inevitable way.
+Music can reveal unexpected perspectives little by little.
 ```
 
-### 🔐 Master-password grade (3 sentences, XPhrase style, ASCII)
+With `mix`, languages are drawn independently, so the three phrases may come out in the same language, as above.
+
+---
+
+### 4️⃣ Same idea in three languages (`--translate`)
+**What it does:** draws one sentence and writes it in Portuguese, English and German. Labels `PT`, `EN`, `DE` start each line.
+
+```bash
+python3 run.py --translate
 ```
-./run.py --sentences 3 --style xphrase --ascii --entropy
+```
+PT  O conhecimento abre portas inesperadas pouco a pouco.
+EN  Knowledge opens unexpected doors little by little.
+DE  Das Wissen öffnet nach und nach unerwartete Türen.
 ```
 
-### 🔁 The same idea in three languages
+With `--count`, each idea comes as a block of three lines, separated by a blank line:
+
+```bash
+python3 run.py --translate --count 2
 ```
-./run.py --translate
-PT  Graças à criptografia, as empresas podem compartilhar segredos com segurança.
-EN  Thanks to cryptography, companies can share secrets safely.
-DE  Dank der Kryptografie können Unternehmen sicher Geheimnisse teilen.
+```
+PT  A matemática vai criar novas soluções todos os dias.
+EN  Mathematics will create new solutions every day.
+DE  Die Mathematik wird jeden Tag neue Lösungen schaffen.
+
+PT  A imaginação revela oportunidades para todos.
+EN  Imagination reveals opportunities for everyone.
+DE  Die Fantasie zeigt für alle Chancen.
 ```
 
-### 📋🔘 Interactive menu
+**Use it for:** studying languages, bilingual content, showing how the grammar adapts (gender, word order, verb position).
+`--lang`, `--style` and `--sentences` are ignored in this mode; `--ascii` and `--count` work.
+
+---
+
+### 5️⃣ Longer phrases (`--sentences`)
+**What it does:** joins 1, 2 or 3 independent sentences into a single phrase. Each extra sentence multiplies the number of possibilities by 109,953.
+
+```bash
+python3 run.py --lang pt --sentences 3 --entropy
 ```
-./run.py --interactive
+```
+O diálogo pode unir muitos corações além das palavras. A esperança vai revelar perspectivas passo a passo. A leitura vai criar caminhos maravilhosos.
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
 ```
 
-### 🧪 Other launchers
+| `--sentences` | Natural style | With `--lang mix` |
+|---|---|---|
+| 1 | 16.75 bits — weak | 18.33 bits — weak |
+| 2 | 33.49 bits — fair | 36.66 bits — fair |
+| 3 | 50.24 bits — good | 54.99 bits — good |
+
+**Use it for:** a memorable passphrase that is easy to type on a phone (3 sentences).
+
+---
+
+### 6️⃣ Password style (`--style xphrase`)
+**What it does:** turns the sentence into the classic XPhrase format. Step by step:
+
 ```
-PYTHONPATH=src python src/xphrase/main.py --lang en
-./xphrase.sh --translate
-./gerar --count 3
+1. Natural sentence     A tecnologia pode abrir horizontes sem fronteiras.
+2. Words (no . or ,)    A · tecnologia · pode · abrir · horizontes · sem · fronteiras
+3. Random separator     between each pair of words: 1 symbol + 1 digit, in random order
+                        symbols: ! @ # $ % ^ & * ( ) _ + - = [ ] { } | ; : , . < > ? ~ \
+4. Last letter          converted to uppercase
+5. Result               A1#tecnologia2~pode(9abrir;0horizontes6=sem7}fronteiraS
 ```
+
+```bash
+python3 run.py --style xphrase --entropy
+```
+```
+A1#tecnologia2~pode(9abrir;0horizontes6=sem7}fronteiraS
+  entropy : 71.5 bits (strong)
+  offline : 10,745.6 years to exhaust at 10 billion guesses/s
+  online  : 1.1e+11 years to exhaust at 1,000 guesses/s
+```
+
+Each separator has 2 × 28 × 10 = 560 possibilities (+9.13 bits), so strength depends on the number of words:
+
+| Words in the sentence | Separators | Entropy |
+|---|---|---|
+| 5 | 4 | 53.3 bits — good |
+| 6 | 5 | 62.4 bits — good |
+| 7 | 6 | 71.5 bits — strong |
+| 8 | 7 | 80.7 bits — excellent |
+| 9 | 8 | 89.8 bits — excellent |
+| 10 | 9 | 98.9 bits — excellent |
+
+**How to memorize it:** remember the sentence (easy) and only the separators (6 to 9 short pairs). Better still: keep it in a password manager.
+
+---
+
+### 7️⃣ Keyboard-safe output (`--ascii`)
+**What it does:** removes accents and umlauts, useful for systems or keyboards that reject them. Entropy does not change.
+
+```bash
+python3 run.py --lang de --count 2 --ascii
+```
+```
+Die Beharrlichkeit wird Schritt fuer Schritt unendliche Tueren oeffnen.
+Die Wissenschaft kann Schritt fuer Schritt neue Chancen zeigen.
+```
+
+| Original | `--ascii` |
+|---|---|
+| ä ö ü ß | ae oe ue ss |
+| ç ã õ á é í ó ú â ê ô à | c a o a e i o u a e o a |
+
+---
+
+### 8️⃣ Maximum strength (3 sentences + xphrase + ascii)
+```bash
+python3 run.py --sentences 3 --style xphrase --ascii --entropy
+```
+```
+A9^matematica0]pode7)abrir7!inumeras?7perspectivas4-todos_5os5^dias1,O}8respeito3$conecta<2coracoes!8distantes[2pelo<5mundo0<inteiro9>O4*esforco\3vai&0abrir<5possibilidades+0maravilhosas2=passo[3a5[passO
+  entropy : 278.5 bits (excellent - master-password grade)
+  offline : 2.1e+66 years to exhaust at 10 billion guesses/s
+  online  : 2.1e+73 years to exhaust at 1,000 guesses/s
+```
+
+Far beyond what any attack can reach. Ideal for long-term encryption keys stored in a password manager. For a master password you type every day, one sentence in `xphrase` style (≈ 80 bits) is already excellent.
+
+---
+
+### 9️⃣ Statistics and version
+```bash
+python3 run.py --stats
+```
+```
+XPhrase Generation v2.0.0 - combinatorial space
+  frames              : 18
+  distinct sentences  : 109,953 (identical count in PT, EN and DE)
+  entropy / sentence  : 16.75 bits
+  + mixed language    : +1.58 bits per sentence
+  + xphrase separator : +9.13 bits per gap between words
+
+  frame                  sentences
+  open_paths                 44,352
+  open_doors                  3,696
+  create_solutions           29,568
+  transform_world             5,472
+  improve_lives               2,700
+  connect_people             10,368
+  nourish_soul                2,592
+  protect_data                1,296
+  build_bridges               8,250
+  maxim_personal                126
+  maxim_relational              189
+  maxim_knowledge               168
+  maxim_beauty                   60
+  begins_with                   224
+  thanks_connected              240
+  thanks_growth                 320
+  thanks_security               320
+  no_barrier                     12
+```
+
+```bash
+python3 run.py --version
+```
+```
+XPhrase Generation v2.0.0
+```
+
+---
+
+## 📋🔘 Interactive mode, step by step
+```bash
+python3 run.py --interactive
+```
+
+The menu is shown again after each action until you choose **5**:
+
+| Option | What it does | Questions asked |
+|---|---|---|
+| **1** | Generates one phrase with its entropy report | Language → Style → Sentences |
+| **2** | Generates a list of phrases, each with its entropy report | Language → Style → Sentences → How many |
+| **3** | Draws one idea and shows it in PT, EN and DE | none |
+| **4** | Shows the same statistics as `--stats` | none |
+| **5** | Exits (`Ctrl+C` also exits) | none |
+
+Each question shows the accepted values in `[ ]` and the default in `( )`:
+
+| Question | Accepted answers | Default (press **Enter**) |
+|---|---|---|
+| `Language [pt/en/de/mix]` | `pt` `en` `de` `mix` | `pt` |
+| `Style [natural/xphrase]` | `natural` `xphrase` | `natural` |
+| `Sentences per phrase (1-3)` | `1` `2` `3` | `1` |
+| `How many phrases (2-20)` | `2` … `20` (option 2 only) | `5` |
+
+Invalid answers are rejected and the same question is repeated; nothing is generated with a wrong value.
+
+**Real session.** Option 3 first, then option 2 with two typing mistakes (`6`), 3 sentences and 15 phrases, then exit:
+
+```
+Enter your choice (1-5): 3
+  PT  A natureza vai melhorar o dia a dia todos os dias.
+  EN  Nature will improve everyday life every day.
+  DE  Die Natur wird unseren Alltag jeden Tag verbessern.
+
+Options:
+1. Generate a phrase
+2. Generate multiple phrases
+3. Same idea in Portuguese, English and German
+4. Show combinatorial statistics
+5. Exit
+
+Enter your choice (1-5): 2
+Language [pt/en/de/mix] (default pt): 6
+  Please choose one of: pt, en, de, mix
+Language [pt/en/de/mix] (default pt): pt
+Style [natural/xphrase] (default natural): 6
+  Please choose one of: natural, xphrase
+Style [natural/xphrase] (default natural): natural
+Sentences per phrase (1-3, default 1): 3
+How many phrases (2-20, default 5): 15
+
+1. O diálogo pode unir muitos corações além das palavras. A esperança vai revelar perspectivas passo a passo. A leitura vai criar caminhos maravilhosos.
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
+2. O diálogo vai abrir horizontes maravilhosos sem fronteiras. A arte pode criar inúmeras soluções para todos. A inovação pode revelar novas oportunidades pouco a pouco.
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
+3. A esperança pode criar inúmeros caminhos sem fronteiras. A persistência encontra conexões infinitas. O conhecimento vai criar soluções inesperadas pouco a pouco.
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
+...
+15. O diálogo abre portas infinitas passo a passo. A leitura abre mundos inesperados para todos. A internet conecta corações distantes sem fronteiras.
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
+
+Options:
+1. Generate a phrase
+2. Generate multiple phrases
+3. Same idea in Portuguese, English and German
+4. Show combinatorial statistics
+5. Exit
+
+Enter your choice (1-5): 5
+Goodbye!
+```
+
+Option **1**, accepting the defaults for style and sentences (just **Enter**):
+
+```
+Enter your choice (1-5): 1
+Language [pt/en/de/mix] (default pt): en
+Style [natural/xphrase] (default natural):
+Sentences per phrase (1-3, default 1):
+Generated phrase: Hope can open infinite perspectives over time.
+  entropy : 16.7 bits (weak - memorable motto, not a password)
+  offline : less than a second to exhaust at 10 billion guesses/s
+  online  : 1.8 minutes to exhaust at 1,000 guesses/s
+```
+
+---
+
+## 📊 Reading the entropy report
+`--entropy` (and both generation options of the interactive menu) add three lines under each phrase:
+
+```
+  entropy : 50.2 bits (good)
+  offline : 1.5 days to exhaust at 10 billion guesses/s
+  online  : 42,122.8 years to exhaust at 1,000 guesses/s
+```
+
+| Line | Meaning |
+|---|---|
+| `entropy` | Exact number of bits: the phrase is one of 2<sup>bits</sup> equally likely possibilities. It is calculated from the generator, not estimated from the text |
+| `offline` | Time to try **every** possibility if an attacker stole a fast password hash and uses GPUs (10¹⁰ guesses/s). On average, half of that time is enough |
+| `online` | Same, against a login that limits attempts (10³ guesses/s) |
+
+The calculation assumes the worst case: **the attacker knows XPhrase, its word lists and its rules**. Security comes only from the random choices.
+
+| Label | Bits | Suitable for |
+|---|---|---|
+| weak | < 28 | Mottos, hints, writing prompts — never a password |
+| fair | 28 – 49 | Only behind rate limiting / 2FA (e.g. a PIN-like unlock phrase) |
+| good | 50 – 63 | Ordinary online accounts |
+| strong | 64 – 79 | Important accounts, Wi-Fi |
+| excellent | ≥ 80 | Master password of a password manager, disk encryption |
+
+---
+
+## 🍳 Recipes: which command for which purpose
+
+| I want… | Command | Typical entropy |
+|---|---|---|
+| A motto or writing prompt | `python3 run.py` | 16.8 bits |
+| 10 ideas to choose from, in English | `python3 run.py -l en -n 10` | 16.8 bits each |
+| To practice languages | `python3 run.py --translate -n 5` | — |
+| A memorable passphrase for an online account | `python3 run.py -s 3 -e` | 50.2 bits |
+| A stronger memorable passphrase | `python3 run.py -l mix -s 3 -e` | 55.0 bits |
+| A strong password for any keyboard | `python3 run.py --style xphrase --ascii -e` | 53 – 99 bits |
+| A master password | `python3 run.py --style xphrase --ascii -e` and keep only results ≥ 80 bits | 80+ bits |
+| An encryption key for a password manager | `python3 run.py -s 3 --style xphrase --ascii -e` | 240+ bits |
+
+---
+
+## 🪟 Windows
+Same commands, replacing `python3` with `py` (or `python`), in PowerShell or CMD:
+
+```powershell
+git clone https://github.com/gerivanc/xphrase.git
+cd xphrase
+py run.py --lang en --count 5
+py run.py --translate
+py run.py --interactive
+py run.py --style xphrase --ascii --entropy
+```
+
+> In old CMD windows, accented letters may display incorrectly. Use Windows Terminal, run `chcp 65001` first, or add `--ascii`.
+
+---
+
+## ❓ Troubleshooting
+
+| Message | Cause | Fix |
+|---|---|---|
+| `Permission denied` | Launcher called as `./run.py` without execute permission | Use `python3 run.py …` or run `chmod +x run.py gerar xphrase.sh` once |
+| `python: command not found` | Kali / Debian / Ubuntu only ship `python3` | Type `python3` (Windows: `py`) |
+| `can't open file 'run.py'` | You are not inside the project folder | `cd xphrase` first |
+| `No module named 'xphrase'` | Running `src/xphrase/main.py` without `PYTHONPATH=src` | Use `python3 run.py` |
+| `Error: unknown language 'xx' (use pt, en, de or mix)` | Invalid `--lang` value | Use `pt`, `en`, `de` or `mix` |
+| `Error: --count must be between 1 and 20` | Count out of range | `--count 1` … `--count 20` |
+| `Error: --sentences must be between 1 and 3` | Too many sentences | `--sentences 1`, `2` or `3` |
+| `error: argument --style: invalid choice` | Invalid style | `natural` or `xphrase` |
+| `error: unrecognized arguments: --min 3` | Option from v1.0.4 | Removed in v2.0.0; use `--sentences` |
+| `Please choose one of: …` (interactive mode) | Invalid answer to a question | Type one of the listed values or press **Enter** for the default |
 
 ---
 
@@ -215,7 +732,7 @@ The lexicons live in `src/xphrase/data/`, one file per language, all sharing the
 | `german_words.py` | nouns with article + genitive, verbs with separable prefixes, accusative/dative phrases, definiteness for word order |
 | `frames.py` | the 18 language-independent semantic frames |
 
-After editing any lexicon, run `python tools/build_web_data.py` to regenerate `docs/xphrase-data.js`, and `python tools/check_web_parity.py` to confirm that the web and CLI engines agree.
+After editing any lexicon, run `python3 tools/build_web_data.py` to regenerate `docs/xphrase-data.js`, and `python3 tools/check_web_parity.py` to confirm that the web and CLI engines agree.
 
 ---
 
@@ -224,7 +741,7 @@ Each frame is a product of independent slots, so the number of sentences is exac
 
 ```
 TOTAL = Σ (frames) |subject| × |tense| × |verb| × |adjective| × |object| × |ending| …
-      = 109,953 sentences per language   (run: ./run.py --stats)
+      = 109,953 sentences per language   (run: python3 run.py --stats)
 H(sentence)         = log2(109,953)           ≈ 16.75 bits
 H(mix language)     = + log2(3)               ≈ +1.58 bits per sentence
 H(xphrase gap)      = + log2(2 × 28 × 10)     ≈ +9.13 bits per gap between words
