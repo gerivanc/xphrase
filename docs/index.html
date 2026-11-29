@@ -18,12 +18,9 @@
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
 	<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-	<link rel="manifest" href="site.webmanifest">
 	<meta name="description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
 	<meta name="application-name" content="XPhrase Generation">
 	<meta name="apple-mobile-web-app-title" content="XPhrase">
-	<meta name="apple-mobile-web-app-capable" content="yes">
-	<meta name="mobile-web-app-capable" content="yes">
 
 	<!-- Social preview (Open Graph / Twitter) -->
 	<meta property="og:type" content="website">
@@ -1204,17 +1201,6 @@ chmod +x xphrase.sh
 				exampleOutput.textContent = generatePhrase();
 			}, 5000);
 		});
-
-		// PWA Service Worker Registration
-		if ('serviceWorker' in navigator) {
-			window.addEventListener('load', function() {
-				navigator.serviceWorker.register('/sw.js').then(function(registration) {
-					console.log('ServiceWorker registration successful with scope: ', registration.scope);
-				}, function(err) {
-					console.log('ServiceWorker registration failed: ', err);
-				});
-			});
-		}
 
 		// Responsive matrix on window resize
 		window.addEventListener('resize', function() {
