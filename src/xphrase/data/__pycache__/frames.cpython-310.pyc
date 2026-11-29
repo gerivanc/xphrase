@@ -1,0 +1,60 @@
+o
+
+    a„kç*  ã                   @   sÆ  d Z g d¢g d¢g d¢g d¢ddgdœZg d¢Zg d	¢Zg d
+¢Zg d¢Zdd
+eeddgeg d¢edœdœdd
+eedgedgedœdœdd
+eeddgeg d¢edœdœdd
+g d¢eddgdgg d¢g d¢dœdœdd
+g d ¢ed!d"gdgg d#¢g d$¢dœdœd%d
+g d&¢ed'd(gg d)¢g d*¢g d+¢dœdœd,d
+g d-¢eg d.¢dgg d/¢g d0¢dœdœd1d
+g d2¢eg d3¢dgg d4¢g d5¢dœdœd6d
+g d7¢ed8d9gg d:¢g d;¢g d<¢dœdœd=d>g d?¢g d@¢g dA¢dœdœdBd>g d?¢g dC¢g dD¢dœdœdEd>g d?¢g dF¢g dG¢dœdœdHd>g d?¢g dI¢g dJ¢dœdœdKdLg dM¢g dN¢g dO¢dœdœdPdQg dR¢g dS¢g dT¢g dU¢dœdœdVdQg dW¢g dX¢g dY¢g dZ¢dœdœd[dQg d2¢g d\¢g d]¢g d^¢dœdœd_d`g dR¢g da¢dbœdœgZdS )ca  
+XPhrase Generation - semantic frames (language independent)
+
+Each frame is a small sentence "blueprint". Every slot holds a list of
+concept IDs that are resolved by the per-language lexicons
+(english_words.py, portuguese_words.py, german_words.py).
+
+Design rule: inside a frame, EVERY combination of slot values must produce a
+meaningful sentence. That is why subjects, verbs and objects are grouped by
+meaning (things that "open doors", things that "connect people", things that
+"protect data"...). Because every combination is valid, the total number of
+sentences is simply the sum, over frames, of the product of slot sizes - and
+sampling one integer uniformly in [0, TOTAL) gives an exact, auditable entropy.
+
+`None` inside a slot means "leave this slot empty" (e.g. no adjective).
+)ÚsubjÚtenseÚverbÚadjÚobjÚend)ÚformÚxÚy)r   ÚzÚw)r   ÚwhoÚactÚhowr   r	   )ÚsvoÚmaximÚbeginsÚthanksÚbarrier)ÚpresentÚfutureÚcan)NÚnewÚ
+unexpectedÚ	countlessÚ	wonderfulÚinfiniteÚbetter)Ú	knowledgeÚ	curiosityÚ	educationÚ
+technologyÚscienceÚreadingÚcourageÚ
+creativityÚimaginationÚ
+innovationÚlearningÚmathematicsÚpersistenceÚartÚmusicÚ
+friendshipÚhopeÚaiÚinternetÚdialogueÚtimeÚeffort)NÚ	every_dayÚstep_by_stepÚlittle_by_littleÚwithout_bordersÚfor_everyoneÚ	over_timeÚ
+inevitableÚ
+open_pathsr   ÚopenÚreveal)Ú
+opportunitiesÚpathsÚhorizonsÚworldsÚperspectivesÚ
+possibilities)ÚidÚtypeÚslotsÚ
+open_doorsÚdoorsÚcreate_solutionsÚcreateÚfind)r=   Ú	solutionsr>   ÚconnectionsÚtransform_world)r   r   r    r!   r+   r*   ÚloveÚkindnessr&   r.   r/   r$   r#   r"   r(   Úcryptographyr1   Úempathyr   Ú	transformÚshapeN)Ú	the_worldÚ
+the_futureÚsocietyÚlivesÚ
+everyday_lifeÚour_way_of_thinking)NÚforeverr9   r3   Úsilentlyr4   r5   ÚdeeplyÚ
+improve_lives)r+   r*   rO   rN   r   r    r!   r"   r,   rQ   Ú	gratitudeÚnatureÚpoetryr&   r.   ÚimproveÚenrich)rT   rV   rW   rX   Úcommunities)Nr3   r[   r5   rZ   r4   Úconnect_people)r+   r*   r,   r/   r    rN   rQ   rO   r0   Úrespectr`   ÚsportÚconnectÚunite)NÚ	differentÚdistantÚmany)ÚpeopleÚheartsÚculturesÚgenerationsrc   Únations)Nr6   Úaround_worldr3   Úbeyond_wordsr8   Únourish_soul)r"   r+   r*   r   r_   r`   r   r%   r-   r,   rN   r^   )ÚnourishÚawakenÚinspire)Úthe_soulÚthe_mindÚ	the_heartÚdreams)Nr3   r[   r5   rZ   r\   Úprotect_data)rP   Údigital_securityÚmfaÚ	vigilance)ÚprotectÚdefendÚ	safeguard)ÚprivacyÚour_dataÚdigital_identitiesÚcommunicationsÚour_secretsÚonline_accounts)Nr3   r[   Úevery_momentÚ
+without_pauserq   Ú
+build_bridges)Úpatiencer#   ÚtrustrO   r0   rQ   re   ÚcooperationÚhonestyÚhumilityr^   ÚbuildÚ
+strengthen)NÚsolidÚlastingÚtruer   )ÚbridgesÚ
+relationshipsÚfriendshipsrc   Úteams)Nr3   r4   r5   r8   Úmaxim_personalr   )ÚkeyÚwithoutÚwhere)r‹   r)   Ú
+disciplineÚfocusr2   r#   r   )ÚwisdomÚsuccessÚprogressÚgrowthÚ
+excellenceÚ	discoveryÚmaxim_relational)	rO   rŽ   r^   rQ   re   rN   r-   r   r0   )Ú	happinessÚpeaceÚharmonyrŒ   r,   ÚjusticeÚ
+understandingÚmaxim_knowledge)r   r   r"   r'   r!   r$   r%   r&   )rŸ   r¡   r¤   r¢   Úfreedomrª   r    Úmaxim_beauty)r+   r*   r`   r_   Úsilence)r¦   r¨   r§   ÚbeautyÚbegins_withr   )NÚgreatr   Ú	important)Újourneyr¤   ÚchangeÚideaÚprojectÚdreamÚ
+revolutionÚvictory)Úsingle_stepÚquestionÚ
+small_gestureÚ
+bold_decisionr#   r   r‹   Úthanks_connectedr   )r/   r    r.   )rl   ÚeveryoneÚstudentsÚfamilies)ÚlearnÚcommunicateÚworkÚshare_ideasÚcollaborate)ÚanywhereÚany_timer6   Ú	from_homeÚ
+thanks_growth)r   r"   r!   r   r   )rl   r¿   rÀ   Úchildren)Údream_biggerÚgrowÚunderstand_worldÚask_better_questions)Nr3   Úwithout_fearÚwith_confidenceÚthanks_security)rl   r¿   Ú	companiesÚusers)rÃ   Ú
+share_secretsÚprotect_accountsÚ
+store_dataÚbrowse_internet)NÚsafelyrÐ   rÑ   Ú
+no_barrierr   )ÚdistanceÚlanguageÚ	geographyÚage)r   r	   )Ú__doc__Ú
+SLOT_ORDERÚTENSESÚ_PL_ADJ_OPENÚ_OPENERSÚ
+_ENDS_OPENÚFRAMES© ræ   ræ   ú`/sessions/rcw-015axlbqam8lhvgvc9tszzz8/mnt/XPHRASE GENERATION/xphrase/src/xphrase/data/frames.pyÚ<module>   s,   ûùþúþ
+úþ
+÷þøþùþùþùþùþüþüþüþýþ
+üþüþüþûþþþ °
