@@ -8,6 +8,44 @@ All notable changes to the XPhrase Generation project are documented in this fil
 ---
 # CHANGELOG
 
+## [2.0.0] - 2026-11-28
+
+**Important note:** Version 2.0.0 is a complete redesign. XPhrase now generates **meaningful, grammatically correct and memorable sentences** in Portuguese, English and German instead of chains of random words.
+
+### Created
+- Grammar engine `src/xphrase/grammar.py` with per-language realizers (agreement, adjective position, contractions, German cases, V2 word order, separable verbs)
+- Language-independent semantic frames in `src/xphrase/data/frames.py` (18 frames, 109,953 sentences per language)
+- `encode()` / `decode()` bijection between sentence indices and sentences
+- Web engine `docs/xphrase-engine.js` and generated data `docs/xphrase-data.js`
+- Tools `tools/build_web_data.py` (Python → JS data) and `tools/check_web_parity.py` (Python ↔ JS identity check)
+
+### Added
+- `--lang pt|en|de|mix`, `--sentences 1-3`, `--style natural|xphrase`, `--ascii`, `--translate`, `--entropy`, `--stats`
+- `PhraseResult` with exact entropy (bits) for every generated phrase
+- Crack-time estimates (offline 10¹⁰ guesses/s, online 10³ guesses/s)
+- Interactive menu options for translation and statistics
+- 30 unit tests covering lexicon integrity, combinatorics, grammar and CLI
+- Web version: language and style selectors, sentence count, ASCII option and live entropy meter
+- Progressive Web App for `xphrase.html` only: service worker `docs/sw.js` (scope `/xphrase`, offline-first shell), terminal-style install card in PT / EN / DE with live phrase preview, native prompt on Chromium and instructions for iOS, macOS Safari and Firefox, "Not now" remembered for 7 days, offline / online toasts
+- App shortcuts and deep links (`?lang=`, `?style=`, `?sentences=`, `?count=`, `?ascii=1`)
+- New brand identity: vector mark, multi-resolution favicon, any + maskable PWA icons, Open Graph / GitHub social previews, README banner and PWA screenshots (`tools/build_brand_assets.py`)
+
+### Changed
+- `portuguese_words.py`, `english_words.py` and `german_words.py` rewritten as parallel, grammatically annotated lexicons (legacy `*_WORDS` lists are still exported)
+- Randomness now comes from `secrets.SystemRandom` (Python) and `crypto.getRandomValues` with rejection sampling (web) instead of `random` / `Math.random`
+- `--count` now sets the number of phrases (breaking change)
+- `XPHRASECALCULATION.md`, `README.md` and `RELEASE.md` rewritten for the new methodology
+- CI also runs the Python ↔ JavaScript parity check
+
+### Removed
+- Non-square, watermarked legacy images (`favicon-338x256.png`, `web-app-manifest-*.png`)
+- PWA registration from the Interactive README (`index.html`)
+- `--min` / `--max` word-count options (sentence length is now defined by grammar)
+- 4,000-word random word banks
+
+### Fixed
+- `run.py` contained a shell heredoc instead of Python code and could not run
+
 ## [1.0.4] - 2025-12-01
 
 **Important note:** Version 1.0.4 is an exclusive release dedicated to the official publication of the `xphrase` package on Test PyPI and the official PyPI, making the tool globally installable via `pip install xphrase`.

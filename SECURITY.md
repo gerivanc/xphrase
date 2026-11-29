@@ -6,7 +6,7 @@ The following versions of the XPHRASE GENERATION are currently supported with se
 
 | Version | Supported          | End-of-Life Date       |
 |---------|--------------------|------------------------|
-| 1.0.x   | :white_check_mark: | TBD (Est. August 2026) |
+| 1.0.x   | :white_check_mark: | TBD (Est. August 2027) |
 | < 1.0   | :x:                | -                      |
 
 ## 🧪 Test PyPI Usage
