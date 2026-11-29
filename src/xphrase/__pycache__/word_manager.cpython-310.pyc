@@ -1,0 +1,31 @@
+o
+
+    d„kö  ã                   @   sz   d Z ddlZddlmZmZmZ ddlmZmZ ddl	m
+Z
+mZ ddlm
+Z
+mZ ddlmZmZ e ¡ ZG dd	„ d	ƒZdS )
+zÞ
+WordManager - access to the lexicons (kept for backward compatibility).
+
+Since v2.0.0 phrases are built by the grammar engine (grammar.py); this class
+still offers random words and separators for anyone using the v1 API.
+é    N)ÚDictÚListÚOptional)ÚENGLISHÚ
+ENGLISH_WORDS)ÚGERMANÚGERMAN_WORDS)Ú
+PORTUGUESEÚPORTUGUESE_WORDS)ÚDIGITSÚSPECIAL_CHARACTERSc                   @   sX   e Zd Zddd„Zddee defdd„Zdefdd	„Zdefd
+d„Zdefdd
+„Z	dS )ÚWordManagerÚreturnNc                 C   s    t ttdœ| _tttdœ| _d S )N)ÚenglishÚgermanÚ
+portuguese)r   r   r
+   Úlanguage_poolsr   r   r	   Úlexicons©Úself© r   úa/sessions/rcw-015axlbqam8lhvgvc9tszzz8/mnt/XPHRASE GENERATION/xphrase/src/xphrase/word_manager.pyÚ__init__   s
+   ýzWordManager.__init__Úlanguagec                 C   s*   || j vr
+t t| j ƒ¡}t | j | ¡S )z:Random word from the given language, or from any language.)r   Ú_rngÚchoiceÚlist)r   r   r   r   r   Úget_random_word   s   
+zWordManager.get_random_wordc                 C   ó   t S ©N)r   r   r   r   r   Úget_special_characters!   ó   z"WordManager.get_special_charactersc                 C   r   r   )r   r   r   r   r   Ú
+get_digits$   r!   zWordManager.get_digitsc                 C   s   t  t¡t  t¡ S )z>Random separator: one special character followed by one digit.)r   r   r   r   r   r   r   r   Ú
+get_separator'   s   zWordManager.get_separator)r   Nr   )
+Ú__name__Ú
+__module__Ú__qualname__r   r   Ústrr   r    r"   r#   r   r   r   r   r
+      s    
+r
+   )Ú__doc__ÚsecretsÚtypingr   r   r   Úxphrase.data.english_wordsr   r   Úxphrase.data.german_wordsr   r   Úxphrase.data.portuguese_wordsr	   r
+   Úxphrase.grammarr   r   ÚSystemRandomr   r
+   r   r   r   r   Ú<module>   s    
