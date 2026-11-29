@@ -5,21 +5,59 @@
   "description": "Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences with exact entropy.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "/xphrase.html",
-  "scope": "/",
+  "start_url": "/xphrase.html?source=pwa",
+  "scope": "/xphrase",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "orientation": "any",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
-  "categories": ["security", "utilities", "education", "productivity"],
+  "categories": [
+    "security",
+    "utilities",
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/favicon-96x96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "screenshots": [
     {
@@ -39,16 +77,76 @@
   ],
   "shortcuts": [
     {
-      "name": "Generate a phrase",
-      "short_name": "Generate",
-      "url": "/xphrase.html",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "name": "Generate a phrase in Portuguese",
+      "short_name": "Português",
+      "description": "Frase com sentido em português",
+      "url": "/xphrase.html?lang=pt&source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Interactive README",
-      "short_name": "README",
-      "url": "/",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "name": "Generate a phrase in English",
+      "short_name": "English",
+      "description": "Meaningful phrase in English",
+      "url": "/xphrase.html?lang=en&source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Generate a phrase in German",
+      "short_name": "Deutsch",
+      "description": "Sinnvoller Satz auf Deutsch",
+      "url": "/xphrase.html?lang=de&source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Same idea in PT + EN + DE",
+      "short_name": "3 languages",
+      "description": "Translate one idea into three languages",
+      "url": "/xphrase.html?lang=all&source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Master password (3 sentences, XPhrase style)",
+      "short_name": "Master password",
+      "description": "About 240 bits of exact entropy",
+      "url": "/xphrase.html?style=xphrase&sentences=3&ascii=1&source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "prefer_related_applications": false
 }
