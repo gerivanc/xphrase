@@ -1,0 +1,110 @@
+o
+
+    d„kF5  ã                   @   s¾  d Z ddlZddlZddlZddlZddlZddlZddlZddlm	Z	 ej
+ ej
+ ej
+ 
+e¡d¡¡Zej
+ ed¡Zeej
+vrFej
+ de¡ ddlmZ ddlmZmZ ddlmZmZ dd	lmZ g d
+¢Zde ej¡fd  Zd
+dddddœd
+d
+dœddddœd
+ddddœd
+ddœdœZ dd„ Z!G dd „ d ej"ƒZ#G d!d"„ d"ej$ƒZ%G d#d$„ d$ej$ƒZ&G d%d&„ d&ej$ƒZ'G d'd(„ d(ej$ƒZ(G d)d*„ d*ej$ƒZ)G d+d,„ d,ej$ƒZ*e+d-krÝejdd. dS dS )/z*
+Unit tests for XPhrase Generation v2.0.0
+é    N)Úredirect_stdoutz..Úsrc)Úgrammar)ÚFRAMESÚ
+SLOT_ORDER)ÚXPhraseGeneratorÚmain)ÚWordManager)ÚptÚenÚdez(?:[%s][0-9]|[0-9][%s])é   ÚnounsÚverbsÚ
+adjectivesÚobjectsÚends)ÚsubjÚverbÚadjÚobjÚend©ÚxÚyÚzÚw©r   r   r   ÚwhoÚactsÚhows©r   r   ÚactÚhowÚbarriers)ÚsvoÚmaximÚbeginsÚthanksÚbarrierc                 K   s   t  t  | |¡|¡S ©N)r   ÚrealizeÚencode)Úframe_idÚlangÚchoice© r0   ú[/sessions/rcw-015axlbqam8lhvgvc9tszzz8/mnt/XPHRASE GENERATION/xphrase/tests/test_xphrase.pyÚsentence&   ó   r2   c                   @   s   e Zd ZdZdS )ÚSeededRandomzADeterministic RNG with the randrange() API used by the generator.N)Ú__name__Ú
+__module__Ú__qualname__Ú__doc__r0   r0   r0   r1   r4   *   s    r4   c                   @   ó,   e Zd Zdd„ Zdd„ Zdd„ Zdd„ Zd	S )
+ÚTestLexiconIntegrityc              
+   C   sv   t D ]6}t|d   ¡ D ]+\}}|d | D ] }|d u rqtD ]}|  |tj| | d|d |||f ¡ qqqqd S )NÚtypeÚslotsz%s/%s/%s missing in %sÚid)r   ÚTABLESÚitemsÚLANGSÚassertInr   ÚLEXICONS)ÚselfÚframeÚslotÚtableÚconceptr.   r0   r0   r1   Ú+test_every_concept_exists_in_every_language/   s   ÿÿýÿÿz@TestLexiconIntegrity.test_every_concept_exists_in_every_languagec                 C   s|   t D ]9}|d dkr;|d d d gkr;|d d D ]!}tD ]}|  dtj| d | ¡ q|  dtjd	 d | ¡ qqd S )
+Nr;   r%   r<   r   r   Únr   Úgr
+   )r   r@   rA   r   rB   )rC   rD   r   r.   r0   r0   r1   Ú.test_adjectives_only_with_adjectivable_objects9   s   €ûzCTestLexiconIntegrity.test_adjectives_only_with_adjectivable_objectsc           	         s¼   t D ]Y‰ tˆ d  }‡ fdd„|D ƒ}|D ]E}tD ]@}dd„ tjfD ]6}tƒ }ˆ d | D ]*}|tˆ d |fi t|fi ||i¤Ž¤Žƒ}|  ||dˆ d ||f ¡ | 	|¡ q-q"qqqd	S )
+zŒDifferent choices in a slot must never produce the same sentence.
+        Otherwise the real entropy would be lower than the advertised one.r;   c                    s   i | ]}|ˆ d  | d “qS )r<   r   r0   )Ú.0Ús©rD   r0   r1   Ú
+<dictcomp>F   s    zLTestLexiconIntegrity.test_slot_values_realize_distinctly.<locals>.<dictcomp>c                 S   s   | S r*   r0   )Útr0   r0   r1   Ú<lambda>I   s    zJTestLexiconIntegrity.test_slot_values_realize_distinctly.<locals>.<lambda>r<   r=   z%s/%s duplicates in %sN)
+r   r   r@   r   Úto_asciiÚsetr2   ÚdictÚassertNotInÚadd)	rC   r<   ÚbaserE   r.   Ú	transformÚseenÚvalueÚtextr0   rN   r1   Ú#test_slot_values_realize_distinctlyA   s    *ýþÿÿýz8TestLexiconIntegrity.test_slot_values_realize_distinctlyc              	   C   sJ   t D ] }|d  ¡ D ]\}}|  t|ƒtt|ƒƒd|d |f ¡ q
+qd S )Nr<   z%s/%sr=   )r   r?   ÚassertEqualÚlenrS   )rC   rD   rE   Úpoolr0   r0   r1   Ú'test_no_duplicate_concepts_inside_poolsP   s
+   (ÿÿz<TestLexiconIntegrity.test_no_duplicate_concepts_inside_poolsN)r5   r6   r7   rH   rK   r\   r`   r0   r0   r0   r1   r:   .   s
+    
+r:   c                   @   r9   )
+ÚTestCombinatoricsc                 C   s<   |   tjttjƒ¡ |  tjd¡ |  tjt 	tj¡¡ d S )Ni † )
+r]   r   ÚTOTAL_SENTENCESÚsumÚFRAME_SIZESÚ
+assertGreaterÚassertAlmostEqualÚBITS_PER_SENTENCEÚmathÚlog2©rC   r0   r0   r1   Útest_total_is_sum_of_framesW   s   z-TestCombinatorics.test_total_is_sum_of_framesc                    sb   t  d¡‰ dtjd g‡ fdd„tdƒD ƒ }|D ]}t |¡\}}|  t |d |¡|¡ qd S )Né*   r   é   c                    s   g | ]}ˆ   tj¡‘qS r0   )Ú	randranger   rb   )rL   Ú_©Úrngr0   r1   Ú
+<listcomp>^   s    ÿzBTestCombinatorics.test_encode_decode_roundtrip.<locals>.<listcomp>iÐ  r=   )ÚrandomÚRandomr   rb   ÚrangeÚdecoder]   r,   )rC   ÚsamplesÚindexrD   r/   r0   rp   r1   Útest_encode_decode_roundtrip\   s   
+ÿþz.TestCombinatorics.test_encode_decode_roundtripc                 C   sp   |   t¡ t tj¡ W d   ƒ n1 sw   Y  |   t¡ t d¡ W d   ƒ d S 1 s1w   Y  d S )Néÿÿÿÿ)ÚassertRaisesÚ
+ValueErrorr   rv   rb   rj   r0   r0   r1   Útest_out_of_ranged   s   ÿ"ÿz#TestCombinatorics.test_out_of_rangec                 C   sp   d}t jD ]0}||| d fD ]!}tD ]}t  ||¡}|  |d  ¡ o'| d¡¡ |  d|¡ qq||7 }qd S )Nr   rm   Ú.z  )r   rd   r@   r+   Ú
+assertTrueÚisupperÚendswithrU   )rC   ÚoffsetÚsizerx   r.   r[   r0   r0   r1   Ú"test_every_frame_boundary_realizesj   s   
+ý
+úz4TestCombinatorics.test_every_frame_boundary_realizesN)r5   r6   r7   rk   ry   r}   r„   r0   r0   r0   r1   ra   V   s
+    ra   c                   @   óT   e Zd Zdd„ Zdd„ Zdd„ Zdd„ Zd	d
+„ Zdd„ Zd
+d„ Z	dd„ Z
+dd„ ZdS )ÚTestGrammarc                 C   sZ   t dddddd d}|  tdi |¤Žd	¡ |  tdi |¤Žd¡ |  tdi |¤Žd
+¡ d S )NÚ	knowledgeÚpresentÚopenÚnewÚ
+opportunities©r   Útenser   r   r   r   Ú
+open_pathsr
+   z(O conhecimento abre novas oportunidades.r   z"Knowledge opens new opportunities.r   u    Das Wissen Ã¶ffnet neue Chancen.)rŽ   r
+   )rŽ   r   )rŽ   r   ©rT   r]   r2   ©rC   Úcr0   r0   r1   Ú&test_knowledge_opens_new_opportunitiesv   s   z2TestGrammar.test_knowledge_opens_new_opportunitiesc                 C   sZ   t dddd ddd}|  tdi |¤Žd	¡ |  tdi |¤Žd¡ |  tdi |¤Žd
+¡ d S )NÚaiÚfuturerX   Ú	the_worldÚ
+inevitablerŒ   Útransform_worldr   zFArtificial intelligence will transform the world in an inevitable way.r
+   uJ   A inteligÃªncia artificial vai transformar o mundo de maneira inevitÃ¡vel.r   uN   Die kÃ¼nstliche Intelligenz wird die Welt auf unvermeidliche Weise verÃ¤ndern.)r—   r   )r—   r
+   ©r—   r   r   r   r0   r0   r1   Ú test_ai_will_transform_the_world|   s   ÿÿÿz,TestGrammar.test_ai_will_transform_the_worldc                 C   s<   t ddd}|  td	i |¤Žd¡ |  td
+i |¤Žd¡ d S )NÚinternetÚdistancer   Ú
+no_barrierr   z:Dank des Internets ist die Entfernung keine Barriere mehr.r
+   u;   GraÃ§as Ã  internet, a distÃ¢ncia jÃ¡ nÃ£o Ã© uma barreira.)rœ   r   )rœ   r
+   r   r   r0   r0   r1   Útest_internet_removes_distance…   s   ÿÿz*TestGrammar.test_internet_removes_distancec                 C   sR   t dddddd d}|  tdi |¤Žd	¡ |jd
+dd |  tdi |¤Žd
+¡ d S )NÚmusicrˆ   ÚconnectÚdistantÚheartsrŒ   Úconnect_peopler
+   u'   A mÃºsica conecta coraÃ§Ãµes distantes.ÚmanyÚpeople)r   r   u!   A mÃºsica conecta muitas pessoas.)r¢   r
+   )rT   r]   r2   Úupdater   r0   r0   r1   Ú&test_portuguese_agreement_and_positionŒ   s   z2TestGrammar.test_portuguese_agreement_and_positionc              
+   C   sX   |   tddddddd¡ |   tddddd	dd
+¡ |  tdddd
+dd d d¡¡ d S )NÚmaxim_personalr
+   ÚkeyÚeffortÚsuccess©Úformr   r   u!   O esforÃ§o Ã© a chave do sucesso.ÚpatienceÚwisdomu%   A paciÃªncia Ã© a chave da sabedoria.Ú
+thanks_growthr‡   ÚchildrenÚgrowr!   u   GraÃ§as ao conhecimento,)r]   r2   r   Ú
+startswithrj   r0   r0   r1   Útest_portuguese_contractions’   s   ÿÿÿÿz(TestGrammar.test_portuguese_contractionsc              	   C   s8   |   tddddddd¡ |   tdddd	d
+dd¡ d S )NÚbegins_withr
+   rŠ   ÚprojectÚquestionr   u+   Todo novo projeto comeÃ§a com uma pergunta.Ú	importantÚidear­   u-   Toda ideia importante comeÃ§a com paciÃªncia.©r]   r2   rj   r0   r0   r1   Útest_portuguese_todo_todaš   s   ÿÿz%TestGrammar.test_portuguese_todo_todac              	   C   s†   |   tddddddd¡ |   tdddd	d
+dd¡ |   tdddd
+ddd¡ |   tddddddd¡ |   tddddddd¡ d S )Nr§   r   Úwithoutr©   rª   r«   u"   Ohne FleiÃŸ gibt es keinen Erfolg.Úmaxim_relationalÚloveÚ	happinessu   Ohne Liebe gibt es kein GlÃ¼ck.r¨   r­   r®   u'   Geduld ist der SchlÃ¼ssel zur Weisheit.r´   ÚgreatÚdreamÚsingle_stepr   u6   Jeder groÃŸe Traum beginnt mit einem einzigen Schritt.rŠ   rµ   r¶   z+Jedes neue Projekt beginnt mit einer Frage.r¹   rj   r0   r0   r1   Útest_german_cases    s   ÿÿÿÿÿzTestGrammar.test_german_casesc              
+   C   s¼   t dddddd d}|  td"i |¤Žd	¡ d
+|d< |  td"i |¤Žd¡ t d
+dddddd}|  td#i |¤Žd¡ t dddd ddd}|  td$i |¤Žd¡ |  tddddddd d!¡ d S )%Nr­   rˆ   ÚbuildÚsolidÚbridgesrŒ   Ú
+build_bridgesr   u$   Die Geduld baut solide BrÃ¼cken auf.Úcanr   u)   Die Geduld kann solide BrÃ¼cken aufbauen.r‡   r‰   rŠ   ÚdoorsÚ	every_dayÚ
+open_doorsu)   Das Wissen Ã¶ffnet jeden Tag neue TÃ¼ren.rž   r”   rX   r•   Úforeverr—   u.   Die Musik wird die Welt fÃ¼r immer verÃ¤ndern.Úthanks_securityÚmfaÚusersÚprotect_accountsÚwithout_fearr!   uW   Dank der Zwei-Faktor-Authentifizierung kÃ¶nnen Nutzer ohne Angst ihre Konten schÃ¼tzen.)rÆ   r   )rÊ   r   r˜   r   r   r0   r0   r1   Útest_german_word_order¬   s   ÿþz"TestGrammar.test_german_word_orderc                 C   s   |   t d¡d¡ d S )Nu$   GrÃ¶ÃŸer trÃ¤umen, coraÃ§Ã£o, aÃ§Ã£oz Groesser traeumen, coracao, acao)r]   r   rR   rj   r0   r0   r1   Ú
+test_ascii¼   ó   zTestGrammar.test_asciiN)r5   r6   r7   r’   r™   r   r¦   r³   rº   rÂ   rÑ   rÒ   r0   r0   r0   r1   r†   u   s    	r†   c                   @   r…   )Ú
+TestGeneratorc                 C   s   t tdƒd| _d S )Né   rp   )r   r4   Úgenrj   r0   r0   r1   ÚsetUpÁ   r3   zTestGenerator.setUpc                 C   s<   t D ]}| j |¡}|  |d  ¡ ¡ |  | d¡¡ qd S )Nr   r~   )r@   rÖ   Úgenerate_phraser   r€   r   )rC   r.   r[   r0   r0   r1   Útest_natural_phraseÄ   s
+   ýz!TestGenerator.test_natural_phrasec                 C   sh   | j jddd}|  |jdtj ¡ | j jddd}|  |jdtjt d¡  ¡ |  t	|j
+ƒd¡ d S )Nr
+   r
+   ©Ú	sentencesÚmixé   )rÖ   Úgeneraterf   Úentropy_bitsr   rg   rh   ri   r]   r^   Ú	languages)rC   Úrr0   r0   r1   Útest_entropy_valuesÊ   s
+   z!TestGenerator.test_entropy_valuesc              	   C   sÆ   | j jddd}t t|j¡}|  |dd„ t |j	d ¡D ƒd d… t |j	d ¡d d d… t |j	d ¡d d  
+¡  g ¡ |  |jd  ¡ ¡ t
+|ƒd }|  |jtj|t tj¡  ¡ d S )	Nr   Úxphrase©Ústylec                 S   s   g | ]}|‘qS r0   r0   )rL   r   r0   r0   r1   rr   Ô   s    z4TestGenerator.test_xphrase_style.<locals>.<listcomp>r   rz   rm   )rÖ   rÞ   ÚreÚsplitÚSEP_REr[   r]   r   ÚtokenizerÛ   Úupperr   r€   r^   rf   rß   rg   rh   ri   ÚSEPARATOR_OPTIONS)rC   rá   ÚwordsÚgapsr0   r0   r1   Útest_xphrase_styleÑ   s   &ÿÿÿz TestGenerator.test_xphrase_stylec                 C   s>   t dƒD ]}| jjdddd}|  tdd„ |D ƒƒ|¡ qd S )Né2   r   TrÝ   )Ú
+ascii_onlyrÛ   c                 s   s    | ]	}t |ƒd k V  qdS )é€   N)Úord)rL   Úchr0   r0   r1   Ú	<genexpr>ß   s   € z2TestGenerator.test_ascii_output.<locals>.<genexpr>)ru   rÖ   rØ   r   Úall)rC   ro   r[   r0   r0   r1   Útest_ascii_outputÜ   s   þzTestGenerator.test_ascii_outputc                 C   sN   | j  t ddddœ¡¡}|  |d d¡ |  |d d¡ |  |d	 d
+¡ d S )Nrœ   Ú
+technologyÚager   r   z1Thanks to technology, age is no longer a barrier.r
+   u8   GraÃ§as Ã  tecnologia, a idade jÃ¡ nÃ£o Ã© uma barreira.r   z7Dank der Technologie ist das Alter keine Barriere mehr.)rÖ   Ú	translater   r,   r]   )rC   rP   r0   r0   r1   Útest_translateá   s   zTestGenerator.test_translatec                 C   s"   | j  dd¡}|  t|ƒd¡ d S )Né   r   )rÖ   Úgenerate_multiple_phrasesr]   r^   )rC   Úphrasesr0   r0   r1   Útest_multiple_phrasesç   s   z#TestGenerator.test_multiple_phrasesc                 C   s°   |   t¡ | j d¡ W d   ƒ n1 sw   Y  |   t¡ | jjddd W d   ƒ n1 s3w   Y  |   t¡ | jjddd W d   ƒ d S 1 sQw   Y  d S )NÚfrr
+   é   rÚ   Úweirdrä   )r{   r|   rÖ   rÞ   rj   r0   r0   r1   Útest_invalid_argumentsë   s   ÿÿ"ÿz$TestGenerator.test_invalid_argumentsc                 C   s   dd l }|  tƒ j|j¡ d S )Nr   )ÚsecretsÚassertIsInstancer   Ú_rngÚSystemRandom)rC   r  r0   r0   r1   Útest_default_rng_is_csprngó   s   z(TestGenerator.test_default_rng_is_csprngN)r5   r6   r7   r×   rÙ   râ   rî   rö   rú   rþ   r  r  r0   r0   r0   r1   rÔ   À   s    rÔ   c                   @   s   e Zd Zdd„ ZdS )ÚTestWordManagerCompatc                 C   sz   t ƒ }dD ]}| |¡}|  |t¡ |  t|ƒd¡ q| ¡ }|  t|ƒd¡ |  |d | 	¡ ¡ |  |d | 
+¡ ¡ d S )N)ÚenglishÚgermanÚ
+portugueseNrm   r
+   r   )r	   Úget_random_wordr  Ústrre   r^   Ú
+get_separatorr]   rA   Úget_special_charactersÚ
+get_digits)rC   Úwmr.   ÚwordÚsepr0   r0   r1   Útest_v1_apiù   s   
+z!TestWordManagerCompat.test_v1_apiN)r5   r6   r7   r  r0   r0   r0   r1   r  ø   s    r  c                   @   s4   e Zd Zdd„ Zdd„ Zdd„ Zdd„ Zd	d
+„ ZdS )ÚTestCLIc                 G   sJ   t  ¡ }t|ƒ tt|ƒƒ W d   ƒ | ¡ S 1 sw   Y  | ¡ S r*   )ÚioÚStringIOr   r   ÚlistÚgetvalue)rC   ÚargvÚoutr0   r0   r1   Úrun_cli  s   
+
+ÿþzTestCLI.run_clic                 C   s   |   d|  d¡¡ d S )Nz2.0.0z	--version)rA   r  rj   r0   r0   r1   Útest_version  rÓ   zTestCLI.test_versionc                 C   s(   |   ddddd¡}|  | d¡d¡ d S )Nz--langr   z--countÚ3z	--entropyz	entropy :rÝ   )r  r]   Úcount©rC   r  r0   r0   r1   Útest_count_and_entropy  s   zTestCLI.test_count_and_entropyc                 C   s6   |   d¡}|  | d¡¡ |  d|¡ |  d|¡ d S )Nz--translatezPT  z
+EN  z
+DE  )r  r   r²   rA   r   r0   r0   r1   rú     s   
+zTestCLI.test_translatec                 C   s   |   ttjdƒ|  d¡¡ d S )Nú,z--stats)rA   Úformatr   rb   r  rj   r0   r0   r1   Ú
+test_stats  s   zTestCLI.test_statsN)r5   r6   r7   r  r  r!  rú   r$  r0   r0   r0   r1   r    s    r  Ú__main__)Ú	verbosity),r8   r  rh   Úosrs   ræ   ÚsysÚunittestÚ
+contextlibr   ÚpathÚabspathÚjoinÚdirnameÚ__file__ÚPROJECT_ROOTÚSRC_PATHÚinsertrã   r   Úxphrase.data.framesr   r   Úxphrase.mainr   r   Úxphrase.word_managerr	   r@   ÚescapeÚSPECIAL_CHARACTERSrè   r>   r2   rt   r4   ÚTestCaser:   ra   r†   rÔ   r  r  r5   r0   r0   r0   r1   Ú<module>   sL   
+ÿ
+ú
+(K8
+ÿ
