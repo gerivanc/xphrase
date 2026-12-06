@@ -1,880 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <!-- Zoom left enabled (no maximum-scale/user-scalable=no) so users with low vision can pinch-to-zoom -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0a0a">
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self';
-                   script-src 'self' 'unsafe-inline';
-                   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-                   font-src 'self' https://fonts.gstatic.com;
-                   img-src 'self' data: https://*.githubusercontent.com https://img.shields.io https://komarev.com https://github-readme-activity-graph.vercel.app https://nirzak-streak-stats.vercel.app https://github-readme-stats.vercel.app https://github-profile-summary-cards.vercel.app https://vercel.app https://vercel.live;
-                   frame-src 'self' https://xphrase.gerivan.me/ https://*.githubusercontent.com;">
-
-	<!-- Icons (XPhrase v2 brand - sources in docs/brand/, built by tools/build_brand_assets.py) -->
-	<link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
-	<link rel="icon" href="favicon.svg" type="image/svg+xml">
-	<link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
-	<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-	<meta name="description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
-	<meta name="application-name" content="XPhrase Generation">
-	<meta name="apple-mobile-web-app-title" content="XPhrase">
-
-	<!-- Social preview (Open Graph / Twitter) -->
-	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="XPhrase Generation">
-	<meta property="og:title" content="XPhrase Generation - Meaningful Phrase Generator">
-	<meta property="og:description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
-	<meta property="og:url" content="https://xphrase.gerivan.me/">
-	<meta property="og:image" content="https://xphrase.gerivan.me/og-image.png">
-	<meta property="og:image:type" content="image/png">
-	<meta property="og:image:width" content="1200">
-	<meta property="og:image:height" content="630">
-	<meta property="og:image:alt" content="XPhrase Generation logo: a neon speech bubble with a woven X and a terminal cursor, next to sample sentences in Portuguese, English and German">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="XPhrase Generation - Meaningful Phrase Generator">
-	<meta name="twitter:description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
-	<meta name="twitter:image" content="https://xphrase.gerivan.me/og-image.png">
-	<link rel="canonical" href="https://xphrase.gerivan.me/">
-
-    <!-- PWA meta tags -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>XPhrase Generation - Meaningful Phrase Generator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-color: #00ff00;
-            --secondary-color: #00ffff;
-            --background-color: #0a0a0a;
-            --card-color: #151515;
-            --text-color: #e0e0e0;
-            --accent-color: #ff003c;
-            --purple-accent: #9932cc;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-        
-        body {
-            font-family: 'Share Tech Mono', monospace;
-            background-color: var(--background-color);
-            color: var(--text-color);
-            overflow-x: hidden;
-            position: relative;
-            min-height: 100vh;
-        }
-        
-        .matrix-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-            opacity: 0.7;
-        }
-        
-        .matrix-char {
-            position: absolute;
-            color: rgba(0, 255, 0, 0.7);
-            font-size: 14px;
-            font-family: 'Share Tech Mono', monospace;
-            animation: fall linear infinite;
-            text-shadow: 0 0 5px var(--primary-color);
-        }
-        
-        @keyframes fall {
-            to {
-                transform: translateY(100vh);
-            }
-        }
-        
-        .circuit-pattern {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -2;
-            background-image: 
-                radial-gradient(circle at 20% 30%, rgba(0, 255, 0, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(255, 0, 60, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-        }
-        
-        header {
-            padding: 2rem 1rem;
-            text-align: center;
-            border-bottom: 1px solid var(--primary-color);
-            background-color: rgba(10, 10, 10, 0.8);
-            position: relative;
-            z-index: 1;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
-        }
-        
-        /* Glitch effect for the title. */
-        .glitch {
-            position: relative;
-        }
-        
-        .glitch::before,
-        .glitch::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-        
-        .glitch::before {
-            left: 2px;
-            text-shadow: -2px 0 var(--accent-color);
-            clip: rect(44px, 450px, 56px, 0);
-            animation: glitch-anim 5s infinite linear alternate-reverse;
-        }
-        
-        .glitch::after {
-            left: -2px;
-            text-shadow: -2px 0 var(--primary-color);
-            clip: rect(44px, 450px, 56px, 0);
-            animation: glitch-anim2 5s infinite linear alternate-reverse;
-        }
-        
-        @keyframes glitch-anim {
-            0% {
-                clip: rect(10px, 9999px, 80px, 0);
-            }
-            5% {
-                clip: rect(85px, 9999px, 25px, 0);
-            }
-            10% {
-                clip: rect(5px, 9999px, 35px, 0);
-            }
-            15% {
-                clip: rect(25px, 9999px, 65px, 0);
-            }
-            20% {
-                clip: rect(15px, 9999px, 15px, 0);
-            }
-            25% {
-                clip: rect(15px, 9999px, 35px, 0);
-            }
-            30% {
-                clip: rect(65px, 9999px, 55px, 0);
-            }
-            35% {
-                clip: rect(85px, 9999px, 55px, 0);
-            }
-            40% {
-                clip: rect(65px, 9999px, 30px, 0);
-            }
-            45% {
-                clip: rect(20px, 9999px, 25px, 0);
-            }
-            50% {
-                clip: rect(15px, 9999px, 30px, 0);
-            }
-            55% {
-                clip: rect(70px, 9999px, 50px, 0);
-            }
-            60% {
-                clip: rect(5px, 9999px, 20px, 0);
-            }
-            65% {
-                clip: rect(15px, 9999px, 75px, 0);
-            }
-            70% {
-                clip: rect(15px, 9999px, 10px, 0);
-            }
-            75% {
-                clip: rect(70px, 9999px, 50px, 0);
-            }
-            80% {
-                clip: rect(5px, 9999px, 70px, 0);
-            }
-            85% {
-                clip: rect(5px, 9999px, 20px, 0);
-            }
-            90% {
-                clip: rect(25px, 9999px, 50px, 0);
-            }
-            95% {
-                clip: rect(15px, 9999px, 70px, 0);
-            }
-            100% {
-                clip: rect(85px, 9999px, 25px, 0);
-            }
-        }
-        
-        @keyframes glitch-anim2 {
-            0% {
-                clip: rect(85px, 9999px, 45px, 0);
-            }
-            5% {
-                clip: rect(75px, 9999px, 5px, 0);
-            }
-            10% {
-                clip: rect(55px, 9999px, 65px, 0);
-            }
-            15% {
-                clip: rect(15px, 9999px, 15px, 0);
-            }
-            20% {
-                clip: rect(15px, 9999px, 35px, 0);
-            }
-            25% {
-                clip: rect(65px, 9999px, 45px, 0);
-            }
-            30% {
-                clip: rect(85px, 9999px, 25px, 0);
-            }
-            35% {
-                clip: rect(25px, 9999px, 15px, 0);
-            }
-            40% {
-                clip: rect(15px, 9999px, 35px, 0);
-            }
-            45% {
-                clip: rect(65px, 9999px, 65px, 0);
-            }
-            50% {
-                clip: rect(5px, 9999px, 75px, 0);
-            }
-            55% {
-                clip: rect(15px, 9999px, 55px, 0);
-            }
-            60% {
-                clip: rect(65px, 9999px, 50px, 0);
-            }
-            65% {
-                clip: rect(75px, 9999px, 25px, 0);
-            }
-            70% {
-                clip: rect(15px, 9999px, 15px, 0);
-            }
-            75% {
-                clip: rect(15px, 9999px, 65px, 0);
-            }
-            80% {
-                clip: rect(5px, 9999px, 50px, 0);
-            }
-            85% {
-                clip: rect(35px, 9999px, 5px, 0);
-            }
-            90% {
-                clip: rect(65px, 9999px, 45px, 0);
-            }
-            95% {
-                clip: rect(85px, 9999px, 5px, 0);
-            }
-            100% {
-                clip: rect(15px, 9999px, 35px, 0);
-            }
-        }
-        
-        h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 3rem;
-            color: var(--primary-color);
-            text-shadow: 0 0 10px var(--primary-color);
-            margin-bottom: 0.5rem;
-            letter-spacing: 2px;
-            position: relative;
-        }
-        
-        .tagline {
-            font-size: 1.2rem;
-            color: var(--secondary-color);
-            margin-bottom: 1rem;
-            text-shadow: 0 0 5px var(--secondary-color);
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-            position: relative;
-            z-index: 1;
-        }
-        
-        section {
-            margin-bottom: 3rem;
-            padding: 2rem;
-            background-color: rgba(21, 21, 21, 0.8);
-            border-radius: 8px;
-            border: 1px solid var(--secondary-color);
-            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
-            backdrop-filter: blur(5px);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
-        }
-        
-        h2 {
-            font-family: 'Orbitron', sans-serif;
-            color: var(--primary-color);
-            font-size: 1.8rem;
-            margin-bottom: 1.5rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-align: center;
-            position: relative;
-            padding-bottom: 0.5rem;
-        }
-        
-        h2::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--secondary-color), transparent);
-        }
-        
-        p {
-            line-height: 1.6;
-            margin-bottom: 1rem;
-        }
-        
-        ul {
-            list-style-type: none;
-            padding-left: 1rem;
-        }
-        
-        ul li {
-            margin-bottom: 0.5rem;
-            position: relative;
-            padding-left: 1.5rem;
-        }
-        
-        ul li::before {
-            content: '>';
-            color: var(--primary-color);
-            position: absolute;
-            left: 0;
-        }
-        
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-        
-        .feature-card {
-            background-color: rgba(21, 21, 21, 0.8);
-            padding: 1.5rem;
-            border-radius: 6px;
-            border: 1px solid var(--secondary-color);
-            transition: transform 0.3s, box-shadow 0.3s;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
-            transition: left 0.5s;
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
-        }
-        
-        .feature-card:hover::before {
-            left: 100%;
-        }
-        
-        .feature-card h3 {
-            color: var(--primary-color);
-            margin-bottom: 0.8rem;
-            font-size: 1.2rem;
-        }
-        
-        .code-block {
-            background-color: #1a1a1a;
-            padding: 1.5rem;
-            border-radius: 6px;
-            border-left: 4px solid var(--primary-color);
-            margin: 1.5rem 0;
-            overflow-x: auto;
-            font-family: 'Share Tech Mono', monospace;
-            position: relative;
-        }
-        
-        .code-block::before {
-            content: '>>>';
-            position: absolute;
-            top: 1rem;
-            left: 1rem;
-            color: var(--secondary-color);
-        }
-        
-        .code-block code {
-            color: var(--primary-color);
-            margin-left: 2rem;
-            display: block;
-            /* Re-enable text selection here so visitors can copy install/usage commands,
-               overriding the global user-select: none set on the page. */
-            -webkit-user-select: text;
-            -moz-user-select: text;
-            -ms-user-select: text;
-            user-select: text;
-        }
-        
-        .example-output {
-            background-color: #1a1a1a;
-            padding: 1rem;
-            border-radius: 6px;
-            margin: 1rem 0;
-            border: 1px solid var(--secondary-color);
-            font-family: 'Share Tech Mono', monospace;
-            color: var(--primary-color);
-            text-align: center;
-            font-size: 1.1rem;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .example-output::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 5px;
-            height: 100%;
-            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
-        }
-        
-        .generator-section {
-            text-align: center;
-            padding: 2rem;
-        }
-        
-        .generate-btn {
-            background-color: transparent;
-            color: var(--primary-color);
-            border: 2px solid var(--primary-color);
-            padding: 0.8rem 2rem;
-            font-size: 1.1rem;
-            font-family: 'Orbitron', sans-serif;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.3s;
-            margin: 1rem 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-        
-        .generate-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.2), transparent);
-            transition: left 0.5s;
-            z-index: -1;
-        }
-        
-        .generate-btn:hover {
-            background-color: rgba(0, 255, 0, 0.1);
-            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
-        }
-        
-        .generate-btn:hover::before {
-            left: 100%;
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-        
-        .stat-card {
-            background-color: rgba(21, 21, 21, 0.8);
-            padding: 1.5rem;
-            border-radius: 6px;
-            text-align: center;
-            border: 1px solid var(--secondary-color);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
-        }
-        
-        .stat-card .number {
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: var(--primary-color);
-            display: block;
-            text-shadow: 0 0 5px var(--primary-color);
-        }
-        
-        .stat-card .label {
-            font-size: 0.9rem;
-            color: var(--text-color);
-            margin-top: 0.5rem;
-        }
-        
-        footer {
-            text-align: center;
-            padding: 2rem 1rem;
-            border-top: 1px solid var(--primary-color);
-            margin-top: 3rem;
-            background-color: rgba(10, 10, 10, 0.8);
-            position: relative;
-            z-index: 1;
-            backdrop-filter: blur(10px);
-        }
-        
-        footer h2 {
-            margin-bottom: 1rem;
-        }
-        
-        .contact-info {
-            margin-top: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        
-        .copyright {
-            margin-top: 2rem;
-            font-size: 0.9rem;
-            color: var(--secondary-color);
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        
-        .security-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            color: var(--primary-color);
-            font-family: 'Orbitron', sans-serif;
-            text-align: center;
-            display: none;
-        }
-        
-        .security-message {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            text-shadow: 0 0 10px var(--primary-color);
-        }
-        
-        /* SIGNATURE CTA EFFECT - Maximum presence button */
-        .live-demon-btn {
-            position: relative;
-            background: linear-gradient(45deg, 
-                rgba(0, 255, 0, 0.15), 
-                rgba(0, 255, 255, 0.15),
-                rgba(255, 0, 60, 0.1),
-                rgba(153, 50, 204, 0.15)
-            );
-            color: #00ff00;
-            border: none;
-            padding: 1rem 2.5rem;
-            font-size: 1.3rem;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.4s;
-            margin: 1rem 0;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            overflow: visible;
-            z-index: 10;
-            text-decoration: none;
-            display: inline-block;
-            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
-            box-shadow: 
-                0 0 20px rgba(0, 255, 0, 0.7),
-                0 0 40px rgba(0, 255, 255, 0.5),
-                0 0 60px rgba(255, 0, 60, 0.3),
-                inset 0 0 15px rgba(0, 255, 0, 0.3);
-            animation: pulse-glow 2s ease-in-out infinite alternate;
-        }
-        
-        /* Main electric border - always visible and intense */
-        .live-demon-btn::before {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -3px;
-            right: -3px;
-            bottom: -3px;
-            background: linear-gradient(45deg, 
-                #00ff00, #00ffff, #ff003c, #9932cc, #00ff00
-            );
-            background-size: 400% 400%;
-            border-radius: 10px;
-            z-index: -1;
-            animation: 
-                electric-flow 1.5s linear infinite,
-                hue-rotate 3s linear infinite;
-            filter: brightness(1.5) contrast(2);
-            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
-        }
-        
-        /* Secondary inner glow */
-        .live-demon-btn::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background: rgba(10, 10, 10, 0.9);
-            border-radius: 6px;
-            z-index: -1;
-            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.3);
-        }
-        
-        /* Floating particles effect */
-        .live-demon-btn .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: #00ffff;
-            border-radius: 50%;
-            pointer-events: none;
-            animation: float-particle 3s linear infinite;
-            box-shadow: 0 0 8px #00ffff;
-        }
-        
-        /* Hover effects - even more intense */
-        .live-demon-btn:hover {
-            transform: scale(1.05) translateY(-2px);
-            color: #00ffff;
-            text-shadow: 
-                0 0 15px #00ffff, 
-                0 0 30px #00ffff,
-                0 0 45px #00ffff;
-            box-shadow: 
-                0 0 30px rgba(0, 255, 0, 0.9),
-                0 0 60px rgba(0, 255, 255, 0.7),
-                0 0 90px rgba(255, 0, 60, 0.5),
-                0 0 120px rgba(153, 50, 204, 0.3),
-                inset 0 0 20px rgba(0, 255, 0, 0.4);
-            animation: pulse-glow-hover 2s ease-in-out infinite alternate;
-        }
-        
-        .live-demon-btn:hover::before {
-            animation: 
-                electric-flow 0.8s linear infinite,
-                hue-rotate 4.5s linear infinite;
-            filter: brightness(2) contrast(3);
-            box-shadow: 0 0 50px rgba(0, 255, 0, 1);
-        }
-        
-        /* Animations */
-        @keyframes electric-flow {
-            0% {
-                background-position: 0% 50%;
-            }
-            100% {
-                background-position: 400% 50%;
-            }
-        }
-        
-        @keyframes hue-rotate {
-            0% {
-                filter: hue-rotate(0deg) brightness(1.5) contrast(2);
-            }
-            100% {
-                filter: hue-rotate(360deg) brightness(1.5) contrast(2);
-            }
-        }
-        
-        @keyframes pulse-glow {
-            0% {
-                box-shadow: 
-                    0 0 20px rgba(0, 255, 0, 0.7),
-                    0 0 40px rgba(0, 255, 255, 0.5),
-                    0 0 60px rgba(255, 0, 60, 0.3),
-                    inset 0 0 15px rgba(0, 255, 0, 0.3);
-            }
-            100% {
-                box-shadow: 
-                    0 0 25px rgba(0, 255, 0, 0.8),
-                    0 0 50px rgba(0, 255, 255, 0.6),
-                    0 0 75px rgba(255, 0, 60, 0.4),
-                    inset 0 0 20px rgba(0, 255, 0, 0.4);
-            }
-        }
-        
-        @keyframes pulse-glow-hover {
-            0% {
-                box-shadow: 
-                    0 0 30px rgba(0, 255, 0, 0.9),
-                    0 0 60px rgba(0, 255, 255, 0.7),
-                    0 0 90px rgba(255, 0, 60, 0.5),
-                    0 0 120px rgba(153, 50, 204, 0.3),
-                    inset 0 0 20px rgba(0, 255, 0, 0.4);
-            }
-            100% {
-                box-shadow: 
-                    0 0 40px rgba(0, 255, 0, 1),
-                    0 0 80px rgba(0, 255, 255, 0.8),
-                    0 0 120px rgba(255, 0, 60, 0.6),
-                    0 0 160px rgba(153, 50, 204, 0.4),
-                    inset 0 0 25px rgba(0, 255, 0, 0.5);
-            }
-        }
-        
-        @keyframes float-particle {
-            0% {
-                transform: translate(0, 0) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--tx, 50px), var(--ty, -50px)) scale(0);
-                opacity: 0;
-            }
-        }
-        
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2rem;
-            }
-            
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            section {
-                padding: 1.5rem;
-            }
-            
-            .container {
-                padding: 1rem;
-            }
-            
-            .code-block code {
-                margin-left: 0;
-                font-size: 0.9rem;
-            }
-            
-            .code-block::before {
-                display: none;
-            }
-            
-            .live-demon-btn {
-                padding: 0.8rem 2rem;
-                font-size: 1.1rem;
-                letter-spacing: 2px;
-            }
-        }
-
-	/* CSS adapted for the phrase generator box */
-	@media (max-width: 480px) {
-		.example-output {
-			font-size: 0.9rem;
-			padding: 0.8rem;
-			word-break: break-all;
-			overflow-wrap: break-word;
-		}
-		
-		h1 {
-			font-size: 1.8rem;
-		}
-		
-		.tagline {
-			font-size: 1rem;
-		}
-		
-		.generate-btn {
-			padding: 0.7rem 1.5rem;
-			font-size: 1rem;
-		}
-        
-        .live-demon-btn {
-            padding: 0.7rem 1.5rem;
-            font-size: 1rem;
-            letter-spacing: 1px;
-        }
-	}
-
-	/* Ensure that long sentences are broken up correctly */
-	.example-output {
-		word-break: break-word;
-		overflow-wrap: break-word;
-		white-space: normal;
-	}
-
-        .brand-mark {
-            display: block;
-            width: 120px;
-            height: 120px;
-            margin: -0.5rem auto 0.4rem;
-            filter: drop-shadow(0 0 14px rgba(0, 255, 102, 0.55));
-            animation: markFloat 4s ease-in-out infinite;
-        }
-        @keyframes markFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-        @media (prefers-reduced-motion: reduce) { .brand-mark { animation: none; } }
-        @media (max-width: 600px) { .brand-mark { width: 88px; height: 88px; } }
-    </style>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP (gerivan.me brand standard, as on dnapass.gerivan.me): external files only, no inline script/style, self-hosted fonts and libraries -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>XPhrase Generation - Meaningful Phrase Generator</title>
+<meta name="description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
+<meta name="application-name" content="XPhrase Generation">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XPhrase Generation">
+<meta property="og:title" content="XPhrase Generation - Meaningful Phrase Generator">
+<meta property="og:description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
+<meta property="og:url" content="https://xphrase.gerivan.me/">
+<meta property="og:image" content="https://xphrase.gerivan.me/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="XPhrase Generation logo: a neon speech bubble with a woven X and a terminal cursor, next to sample sentences in Portuguese, English and German">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XPhrase Generation - Meaningful Phrase Generator">
+<meta name="twitter:description" content="Meaningful, memorable phrases in Portuguese, English and German - grammatical sentences drawn with a CSPRNG and with exact entropy.">
+<meta name="twitter:image" content="https://xphrase.gerivan.me/og-image.png">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://xphrase.gerivan.me/">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/icons/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="XPhrase">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/brand/brand.css?v=1">
+<link rel="stylesheet" href="/assets/css/index.css?v=1">
+<script src="/assets/brand/brand-prefs.js?v=1"></script>
+<script src="/assets/brand/brand.js?v=1" defer></script>
+<script src="/assets/brand/pwa.js?v=1" defer></script>
 </head>
 <body>
+<a class="gx-skip" href="#gx-main">Skip to content</a>
+<header class="gx-topbar gx-k">
+  <div class="gx-wrap gx-tb-in">
+    <a class="gx-brand" href="/" aria-label="XPhrase — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg><span>X<em>PHRASE</em></span><small>v2.0.0</small></a>
+    <nav class="gx-tb-nav" aria-label="Site"><ul><li><a href="/" aria-current="page">Overview</a></li><li><a href="/xphrase.html">Generator</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">PyPI ↗</a></li><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="gx-tb-act">
+      <a class="gx-btn gx-btn-sm gx-tb-gen" href="/xphrase.html"><span>Generator</span> <b aria-hidden="true">💬</b></a>
+      <button class="gx-ibtn" id="gxA11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gxA11y" title="Display options"><span aria-hidden="true">Aa</span><span class="gx-sr">Display options</span></button>
+      <button class="gx-ibtn" id="gxInstallBtn" type="button" hidden title="Install app"><span aria-hidden="true">⤓</span><span class="gx-sr">Install app</span></button>
+      <button class="gx-ibtn" id="gxMenuBtn" type="button" aria-expanded="false" aria-controls="gxMnav" title="Menu"><span class="gx-menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="gx-sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="gx-prog" id="gxProg"></div>
+</header>
+<nav class="gx-mnav gx-k" id="gxMnav" aria-label="Menu" hidden><ul><li><a href="/" aria-current="page">Overview</a></li><li><a href="/xphrase.html">Generator</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">PyPI ↗</a></li><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+<div class="gx-a11y gx-frame gx-k" id="gxA11y" role="dialog" aria-modal="false" aria-labelledby="gxA11yT" hidden>
+  <p class="gx-a11y-t" id="gxA11yT">Display</p>
+  <div class="gx-a11y-row"><span>Text size</span><div class="gx-seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="gx-a11y-row"><span>Animations</span><div class="gx-seg" data-pref="motion"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+  <button type="button" class="gx-btn gx-btn-sm gx-btn-ghost gx-a11y-x" id="gxA11yX">Close</button>
+</div>
+<div class="gx-spacer" aria-hidden="true"></div>
+<span id="gx-main" tabindex="-1"></span>
     <!-- Security Overlay -->
     <div class="security-overlay" id="securityOverlay">
         <div class="security-message">SECURITY BREACH DETECTED</div>
@@ -886,7 +77,7 @@
     <div class="circuit-pattern"></div>
     
     <header>
-        <img class="brand-mark" src="brand/xphrase-mark-transparent.svg" width="120" height="120" alt="XPhrase Generation logo">
+        <img class="brand-mark" src="/assets/brand/icons/favicon.svg" width="120" height="120" alt="XPhrase Generation logo">
         <h1 class="glitch" data-text="XPHRASE GENERATION">XPHRASE GENERATION</h1>
         <p class="tagline">Meaningful phrases in Portuguese, English and German — memorable, grammatical and measurable</p>
     </header>
@@ -923,7 +114,7 @@
             <p>100% of the CLI project converted to the web browser</p>
             <p>The same method for generating phrases, but in your browser</p>			
             
-            <div class="button-group" style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="button-group index-s1">
                 <a href="https://xphrase.gerivan.me/xphrase.html" target="_blank" class="live-demon-btn" id="liveDemonBtn">
                     LIVE DEMON
                 </a>
@@ -1008,11 +199,11 @@ chmod +x xphrase.sh
 ./xphrase.sh --version</code>
             </div>
 
-			<div style="text-align: center; margin-top: 20px;">
-			  <div style="display: inline-block; padding: 10px 20px; background: rgba(211, 47, 47, 0.1); border-radius: 8px; border: 1px solid var(--secondary-color);">
-				<p style="margin: 0; font-size: 0.9em; color: var(--secondary-color);">
+			<div class="index-s2">
+			  <div class="index-s3">
+				<p class="index-s4">
 				  🛠️ <strong>To view ways to generate sentences:</strong> access the Command Line Interface (CLI) section above, or visit the
-				  <a href="https://github.com/gerivanc/xphrase/blob/main/README.md" style="color: white;">
+				  <a class="index-s5" href="https://github.com/gerivanc/xphrase/blob/main/README.md">
 					README
 				  </a>
 				</p>
@@ -1060,152 +251,53 @@ chmod +x xphrase.sh
             <h2>SUPPORT AND CONTRIBUTIONS</h2>
             <p>Found an issue? Have a suggestion?</p>
             
-            <div class="button-group" style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;">
-                <a href="https://github.com/gerivanc/xphrase/" target="_blank" class="generate-btn" style="text-decoration: none; display: inline-block;">
+            <div class="button-group index-s6">
+                <a href="https://github.com/gerivanc/xphrase/" target="_blank" class="generate-btn index-s7">
                     GITHUB
                 </a>
-                <a href="https://github.com/gerivanc/xphrase/blob/main/src/xphrase/grammar.py" target="_blank" class="generate-btn" style="text-decoration: none; display: inline-block;">
+                <a href="https://github.com/gerivanc/xphrase/blob/main/src/xphrase/grammar.py" target="_blank" class="generate-btn index-s8">
                     SOURCE CODE
                 </a>				
-                <a href="https://github.com/gerivanc/xphrase/blob/main/CONTRIBUTING.md" target="_blank" class="generate-btn" style="text-decoration: none; display: inline-block;">
+                <a href="https://github.com/gerivanc/xphrase/blob/main/CONTRIBUTING.md" target="_blank" class="generate-btn index-s9">
                     CONTRIBUTING
                 </a>
             </div>
         </section>
     </div>
     
-    <footer>
-        <h2>CONTACT</h2>
-        <div class="contact-info">
-            <p>E-mail: ask@gerivan.me</p>
-            <p>Location: Brazil</p>
-        </div>
-        <p>Unleash your creativity — Create unique phrases with XPhrase!</p>
-        
-        <div class="copyright">
-            <p>Copyright © 2025-2026 Gerivan Costa dos Santos</p>
-            <p>XPhrase Generation v2.0.0 — Meaningful phrases. Strong logic. Minimalist design © 2026</p>
-        </div>
-    </footer>
     
-	<script src="xphrase-data.js"></script>
-	<script src="xphrase-engine.js"></script>
-	<script>
-		// Cosmetic "hacker" effect matching the page's theme (matrix rain, glitch title, etc.).
-		// This is NOT a real security control: disabling right-click/devtools shortcuts is
-		// trivially bypassed (disable JS, use the browser menu, view source via curl, etc.)
-		// and provides no actual protection for the page's static content.
-		document.addEventListener('contextmenu', function(e) {
-			e.preventDefault();
-			showSecurityAlert();
-		});
-		
-		document.addEventListener('keydown', function(e) {
-			// Disable F12
-			if(e.key === 'F12') {
-				e.preventDefault();
-				showSecurityAlert();
-			}
-			
-			// Disable Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+U
-			if(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C')) {
-				e.preventDefault();
-				showSecurityAlert();
-			}
-			
-			if(e.ctrlKey && e.key === 'u') {
-				e.preventDefault();
-				showSecurityAlert();
-			}
-		});
-		
-		function showSecurityAlert() {
-			const overlay = document.getElementById('securityOverlay');
-			overlay.style.display = 'flex';
-			
-			setTimeout(function() {
-				overlay.style.display = 'none';
-			}, 2000);
-		}
-		
-		// Matrix-style background animation
-		function createMatrix() {
-			const matrixBg = document.getElementById('matrixBg');
-			const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?~';
-			const fontSize = 14;
-			const columns = Math.floor(window.innerWidth / fontSize);
-			
-			// Clear existing matrix characters
-			matrixBg.innerHTML = '';
-			
-			for (let i = 0; i < columns; i++) {
-				const char = document.createElement('div');
-				char.className = 'matrix-char';
-				char.textContent = chars.charAt(Math.floor(Math.random() * chars.length));
-				char.style.left = (i * fontSize) + 'px';
-				char.style.animationDuration = (Math.random() * 5 + 3) + 's';
-				char.style.animationDelay = (Math.random() * 2) + 's';
-				matrixBg.appendChild(char);
-			}
-		}
-
-		// Example phrases - real XPhrase v2 engine (xphrase-engine.js)
-		const DEMO_LANGS = ['pt', 'en', 'de'];
-		let demoTurn = 0;
-		function generatePhrase() {
-			const lang = DEMO_LANGS[demoTurn++ % DEMO_LANGS.length];
-			return XPhrase.generate({ lang: lang }).text;
-		}
-
-		// Create floating particles for the LIVE DEMON button
-		function createParticles() {
-			const button = document.getElementById('liveDemonBtn');
-			if (!button) return;
-			
-			// Create multiple particles
-			for (let i = 0; i < 8; i++) {
-				const particle = document.createElement('div');
-				particle.className = 'particle';
-				
-				// Random position around the button
-				const tx = (Math.random() - 0.5) * 100;
-				const ty = (Math.random() - 0.5) * 100;
-				particle.style.setProperty('--tx', `${tx}px`);
-				particle.style.setProperty('--ty', `${ty}px`);
-				
-				// Random delay
-				particle.style.animationDelay = `${Math.random() * 3}s`;
-				
-				button.appendChild(particle);
-			}
-		}
-		
-		// Initialize the page - Corrected function
-		document.addEventListener('DOMContentLoaded', function() {
-			createMatrix();
-			createParticles();
-			
-			const generateBtn = document.getElementById('generateBtn');
-			const exampleOutput = document.getElementById('exampleOutput');
-			
-			// Generate initial phrase
-			exampleOutput.textContent = generatePhrase();
-			
-			// Event listener for the button
-			generateBtn.addEventListener('click', function() {
-				exampleOutput.textContent = generatePhrase();
-			});
-			
-			// Generate a new phrase every 5 seconds
-			setInterval(function() {
-				exampleOutput.textContent = generatePhrase();
-			}, 5000);
-		});
-
-		// Responsive matrix on window resize
-		window.addEventListener('resize', function() {
-			createMatrix();
-		});
-    </script>
+    
+	<script src="/xphrase-data.js"></script>
+	<script src="/xphrase-engine.js"></script>
+	<script src="/assets/js/index-1.js?v=1"></script>
+<footer class="gx-foot gx-k">
+  <div class="gx-wrap">
+    <p class="gx-foot-quote">“Unleash your creativity — create unique phrases with XPhrase!”</p>
+    <div class="gx-foot-grid">
+      <div class="gx-foot-brand"><a class="gx-brand" href="/" aria-label="XPhrase — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg><span>X<em>PHRASE</em></span></a><p>Meaningful phrases in Portuguese, English and German — memorable, grammatical and measurable.</p></div>
+      <nav aria-label="XPhrase"><h2 class="gx-foot-h">XPhrase</h2><ul class="gx-foot-list"><li><a href="/xphrase.html">💬 Phrase generator</a></li><li><a href="/">Project overview</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">PyPI package ↗</a></li></ul></nav>
+      <nav aria-label="Repository"><h2 class="gx-foot-h">Repository</h2><ul class="gx-foot-list"><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/issues" target="_blank" rel="noopener noreferrer">Report an issue ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="gx-foot-h">gerivan.me</h2><ul class="gx-foot-list"><li><a href="https://gerivan.me/">🏠 All projects</a></li><li><a href="https://gerivan.me/privacy.html?lang=en">🔒 Privacy Policy</a></li><li><a href="https://gerivan.me/terms.html?lang=en">📄 Terms of Use</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=en">🤝 Code of Conduct</a></li><li><a href="mailto:ask@gerivan.me">✉️ ask@gerivan.me</a></li></ul></nav>
+    </div>
+    <p class="gx-foot-motto">Code with purpose. Build with passion. Share with the world.</p>
+    <p class="gx-foot-copy">© 2025–<span id="gxYear">2026</span> Gerivan Costa dos Santos · XPhrase Generation · MIT License</p>
+    <p class="gx-foot-keys"><kbd>A</kbd> display options · <kbd>Home</kbd> top</p>
+  </div>
+  <a class="gx-totop" href="#" aria-label="Back to top">︿</a>
+  <p class="gx-toast" id="gxToast" role="status" aria-live="polite"></p>
+</footer>
+<div class="gx-pwa gx-frame gx-k" id="gxPwa" role="dialog" aria-modal="false" aria-labelledby="gxPwaT" aria-describedby="gxPwaP" hidden>
+  <div class="gx-pwa-top">
+    <svg class="gx-pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg>
+    <div class="gx-pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="true">EN</button><button type="button" data-pl="pt" aria-pressed="false">PT</button></div>
+    <button type="button" class="gx-pwa-x" id="gxPwaX" aria-label="Close">✕</button>
+  </div>
+  <p class="gx-pwa-t" id="gxPwaT">Install XPhrase</p>
+  <p class="gx-pwa-p" id="gxPwaP"></p>
+  <ul class="gx-pwa-perks" id="gxPwaPerks"></ul>
+  <p class="gx-pwa-p" id="gxPwaHow" hidden></p>
+  <div class="gx-pwa-btns"><button type="button" class="gx-btn" id="gxPwaYes">⤓ Install the app</button><button type="button" class="gx-btn gx-btn-ghost" id="gxPwaNo">Not now</button></div>
+</div>
+<script type="application/json" id="gxPwaCfg">{"key": "xphrase", "name": "XPhrase", "emoji": "💬", "perks": {"en": ["⚡ Opens in its own window — fast and distraction-free", "📴 Works offline after the first visit", "🔒 Phrases are generated locally and never leave your device"], "pt": ["⚡ Abre na própria janela — rápido e sem distrações", "📴 Funciona offline depois da primeira visita", "🔒 As frases são geradas localmente e nunca saem do seu dispositivo"]}}</script>
 </body>
 </html>

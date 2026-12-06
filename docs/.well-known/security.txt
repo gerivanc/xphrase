@@ -1,0 +1,7 @@
+# Security contact for xphrase.gerivan.me — RFC 9116
+Contact: mailto:ask@gerivan.me
+Contact: https://github.com/gerivanc/xphrase/security/advisories/new
+Expires: 2027-12-04T23:59:59Z
+Preferred-Languages: pt-BR, en
+Canonical: https://xphrase.gerivan.me/.well-known/security.txt
+Policy: https://github.com/gerivanc/xphrase/blob/main/SECURITY.md

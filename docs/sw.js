@@ -1,136 +1,83 @@
 /*
- * XPhrase Generation - Service Worker (PWA)
- * Copyright © 2025-2026 Gerivan Costa dos Santos
+ * XPhrase Generation — Service Worker (PWA) · gerivan.me brand standard
+ * Copyright © 2025-2026 Gerivan Costa dos Santos · MIT License
  * GitHub: https://github.com/gerivanc/xphrase
- * MIT License: https://github.com/gerivanc/xphrase/blob/main/LICENSE
- * Version: 2.0.0
  *
- * Purpose:
- *   - Makes xphrase.html installable as a Progressive Web App on desktop and
- *     mobile. It is registered ONLY by xphrase.html, with scope "./xphrase",
- *     so the Interactive README (index.html) is never controlled by it.
- *   - Lets the installed app open and generate phrases fully offline: the
- *     grammar engine (xphrase-engine.js) and lexicons (xphrase-data.js) run
- *     100% in the browser, so once cached nothing ever needs the network.
- *
- * Privacy / freshness notes:
- *   - Generated phrases never leave the device; this worker only caches the
- *     static application shell, icons and the two web fonts.
- *   - Page navigations are network-first, so an online visitor always gets the
- *     latest release; the cache is only a fallback.
+ * - Makes the site installable and lets it open offline after the first visit.
+ * - Only same-origin GET requests are handled; the site has no third-party
+ *   requests (fonts and libraries are self-hosted).
+ * - Pages: network first (fresh content), falling back to the cache offline.
+ *   Static assets: cache first.
  */
-
 'use strict';
 
-// Bump on every release so old caches are discarded.
-const CACHE_VERSION = 'xphrase-v2.0.0';
-const FONT_CACHE = 'xphrase-fonts-v1';
-
-// Application shell. Required entries must exist or installation fails.
-const REQUIRED_ASSETS = [
-    './xphrase.html',
-    './xphrase-engine.js',
-    './xphrase-data.js',
-    './site.webmanifest'
+const CACHE_VERSION = 'xphrase-brand-1';
+const ASSETS = [
+    "/",
+    "/index.html",
+    "/xphrase.html",
+    "/assets/brand/brand-prefs.js?v=1",
+    "/assets/brand/brand.css?v=1",
+    "/assets/brand/brand.js?v=1",
+    "/assets/brand/fonts/OFL-AtkinsonHyperlegible.txt",
+    "/assets/brand/fonts/OFL-JetBrainsMono.txt",
+    "/assets/brand/fonts/OFL-Orbitron.txt",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-400-italic.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-700-italic.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+    "/assets/brand/fonts/jetbrains-mono-latin-400-normal.woff2",
+    "/assets/brand/fonts/jetbrains-mono-latin-700-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-500-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-700-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-900-normal.woff2",
+    "/assets/brand/icons/apple-touch-icon.png",
+    "/assets/brand/icons/favicon-96x96.png",
+    "/assets/brand/icons/favicon.svg",
+    "/assets/brand/icons/icon-192.png",
+    "/assets/brand/icons/icon-512.png",
+    "/assets/brand/icons/icon-maskable-512.png",
+    "/assets/brand/pwa.js?v=1",
+    "/assets/css/index.css?v=1",
+    "/assets/css/xphrase.css?v=1",
+    "/assets/js/index-1.js?v=1",
+    "/assets/js/xphrase-1.js?v=1",
+    "/brand/xphrase-mark-small.svg",
+    "/brand/xphrase-mark-transparent.svg",
+    "/brand/xphrase-mark.svg",
+    "/favicon.svg",
+    "/site.webmanifest",
+    "/xphrase-data.js",
+    "/xphrase-engine.js"
 ];
-
-// Nice-to-have assets: a missing file must NOT break installation.
-const OPTIONAL_ASSETS = [
-    './favicon.svg',
-    './favicon.ico',
-    './favicon-96x96.png',
-    './apple-touch-icon.png',
-    './icon-192.png',
-    './icon-512.png',
-    './icon-maskable-192.png',
-    './icon-maskable-512.png',
-    './brand/xphrase-mark-transparent.svg'
-];
-
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil((async () => {
-        const cache = await caches.open(CACHE_VERSION);
-        await cache.addAll(REQUIRED_ASSETS);
-        await Promise.all(OPTIONAL_ASSETS.map((url) => cache.add(url).catch(() => undefined)));
-        await self.skipWaiting();
-    })());
+    event.waitUntil(caches.open(CACHE_VERSION).then((cache) =>
+        Promise.all(ASSETS.map((url) => cache.add(url).catch(() => undefined)))
+    ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil((async () => {
-        const keys = await caches.keys();
-        await Promise.all(keys
-            .filter((key) => key.startsWith('xphrase-') && key !== CACHE_VERSION && key !== FONT_CACHE)
-            .map((key) => caches.delete(key)));
-        await self.clients.claim();
-    })());
+    event.waitUntil(caches.keys().then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim()));
 });
 
-// Network first, cached shell as fallback (ignores ?lang=... shortcut params).
-async function handleNavigation(request) {
-    const cache = await caches.open(CACHE_VERSION);
-    try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-            cache.put('./xphrase.html', response.clone());
-        }
-        return response;
-    } catch (err) {
-        return (await cache.match(request, { ignoreSearch: true })) ||
-               (await cache.match('./xphrase.html')) ||
-               new Response('<h1>XPhrase is offline</h1>', { headers: { 'Content-Type': 'text/html' } });
-    }
-}
-
-// Stale-while-revalidate for same-origin static files.
-async function handleAsset(request, event) {
-    const cache = await caches.open(CACHE_VERSION);
-    const cached = await cache.match(request, { ignoreSearch: true });
-    const network = fetch(request).then((response) => {
-        if (response && response.ok && !new URL(request.url).search) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    }).catch(() => undefined);
-    if (cached) {
-        event.waitUntil(network);
-        return cached;
-    }
-    return (await network) || new Response('', { status: 504, statusText: 'Offline' });
-}
-
-// Cache-first for Google Fonts, so the installed app keeps its look offline.
-async function handleFont(request) {
-    const cache = await caches.open(FONT_CACHE);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    try {
-        const response = await fetch(request);
-        if (response && (response.ok || response.type === 'opaque')) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    } catch (err) {
-        return new Response('', { status: 504, statusText: 'Offline' });
-    }
-}
-
 self.addEventListener('fetch', (event) => {
-    const request = event.request;
-    if (request.method !== 'GET') return;
-    const url = new URL(request.url);
-
-    if (FONT_HOSTS.includes(url.hostname)) {
-        event.respondWith(handleFont(request));
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+    if (req.mode === 'navigate') {
+        event.respondWith(fetch(req).then((res) => {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+            return res;
+        }).catch(async () => (await caches.match(req)) || (await caches.match('/xphrase.html')) || caches.match('/')));
         return;
     }
-    if (url.origin !== self.location.origin) return; // everything else: browser default
-
-    if (request.mode === 'navigate') {
-        event.respondWith(handleNavigation(request));
-        return;
-    }
-    event.respondWith(handleAsset(request, event));
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then((c) => c.put(req, copy)); }
+        return res;
+    })));
 });
