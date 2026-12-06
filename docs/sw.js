@@ -14,7 +14,9 @@
 const CACHE_VERSION = 'xphrase-brand-1';
 const ASSETS = [
     "/",
+    "/index-pt.html",
     "/index.html",
+    "/xphrase-pt.html",
     "/xphrase.html",
     "/assets/brand/brand-prefs.js?v=1",
     "/assets/brand/brand.css?v=1",
@@ -41,7 +43,9 @@ const ASSETS = [
     "/assets/css/index.css?v=1",
     "/assets/css/xphrase.css?v=1",
     "/assets/js/index-1.js?v=1",
+    "/assets/js/index-pt-1.js?v=1",
     "/assets/js/xphrase-1.js?v=1",
+    "/assets/js/xphrase-pt-1.js?v=1",
     "/brand/xphrase-mark-small.svg",
     "/brand/xphrase-mark-transparent.svg",
     "/brand/xphrase-mark.svg",

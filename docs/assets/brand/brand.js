@@ -99,7 +99,9 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target; if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName) || t.isContentEditable) return;
-    if ((e.key || '').toLowerCase() === 'a') togglePanel();
+    var k = (e.key || '').toLowerCase();
+    if (k === 'a') togglePanel();
+    else if (k === 'l') { var l = $('.gx-lang'); if (l) location.href = l.href; }
   });
 
   /* ---------------------------------------------------------------- scroll: progress + back to top */

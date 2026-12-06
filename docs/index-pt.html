@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP (gerivan.me brand standard, as on dnapass.gerivan.me): external files only, no inline script/style, self-hosted fonts and libraries -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>XPhrase Generation - Gerador de Frases com Sentido</title>
+<meta name="description" content="Frases com sentido e memoráveis em português, inglês e alemão - frases gramaticais sorteadas com um CSPRNG e com entropia exata.">
+<meta name="application-name" content="XPhrase Generation">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XPhrase Generation">
+<meta property="og:title" content="XPhrase Generation - Gerador de Frases com Sentido">
+<meta property="og:description" content="Frases com sentido e memoráveis em português, inglês e alemão - frases gramaticais sorteadas com um CSPRNG e com entropia exata.">
+<meta property="og:url" content="https://xphrase.gerivan.me/index-pt.html">
+<meta property="og:image" content="https://xphrase.gerivan.me/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo do XPhrase Generation: um balão de fala em neon com um X entrelaçado e um cursor de terminal, ao lado de frases de exemplo em português, inglês e alemão">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XPhrase Generation - Gerador de Frases com Sentido">
+<meta name="twitter:description" content="Frases com sentido e memoráveis em português, inglês e alemão - frases gramaticais sorteadas com um CSPRNG e com entropia exata.">
+<meta name="twitter:image" content="https://xphrase.gerivan.me/og-image.png">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://xphrase.gerivan.me/index-pt.html">
+<link rel="alternate" hreflang="en" href="https://xphrase.gerivan.me/">
+<link rel="alternate" hreflang="pt-BR" href="https://xphrase.gerivan.me/index-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://xphrase.gerivan.me/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/icons/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="XPhrase">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/brand/brand.css?v=2">
+<link rel="stylesheet" href="/assets/css/index.css?v=2">
+<script src="/assets/brand/brand-prefs.js?v=2"></script>
+<script src="/assets/brand/brand.js?v=2" defer></script>
+<script src="/assets/brand/pwa.js?v=2" defer></script>
+</head>
+<body>
+<a class="gx-skip" href="#gx-main">Pular para o conteúdo</a>
+<header class="gx-topbar gx-k">
+  <div class="gx-wrap gx-tb-in">
+    <a class="gx-brand" href="/index-pt.html" aria-label="XPhrase — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg><span>X<em>PHRASE</em></span><small>v2.0.0</small></a>
+    <nav class="gx-tb-nav" aria-label="Site"><ul><li><a href="/index-pt.html" aria-current="page">Visão geral</a></li><li><a href="/xphrase-pt.html">Gerador</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">PyPI ↗</a></li><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="gx-tb-act">
+      <a class="gx-btn gx-btn-sm gx-tb-gen" href="/xphrase-pt.html"><span>Gerador</span> <b aria-hidden="true">💬</b></a>
+      <a class="gx-lang" href="index.html" hreflang="en" lang="en" title="English">EN<span aria-hidden="true">/</span><b>PT</b><span class="gx-sr"> — English</span></a>
+      <button class="gx-ibtn" id="gxA11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gxA11y" title="Opções de exibição"><span aria-hidden="true">Aa</span><span class="gx-sr">Opções de exibição</span></button>
+      <button class="gx-ibtn" id="gxInstallBtn" type="button" hidden title="Instalar o aplicativo"><span aria-hidden="true">⤓</span><span class="gx-sr">Instalar o aplicativo</span></button>
+      <button class="gx-ibtn" id="gxMenuBtn" type="button" aria-expanded="false" aria-controls="gxMnav" title="Menu"><span class="gx-menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="gx-sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="gx-prog" id="gxProg"></div>
+</header>
+<nav class="gx-mnav gx-k" id="gxMnav" aria-label="Menu" hidden><ul><li><a href="/index-pt.html" aria-current="page">Visão geral</a></li><li><a href="/xphrase-pt.html">Gerador</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">PyPI ↗</a></li><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+<div class="gx-a11y gx-frame gx-k" id="gxA11y" role="dialog" aria-modal="false" aria-labelledby="gxA11yT" hidden>
+  <p class="gx-a11y-t" id="gxA11yT">Exibição</p>
+  <div class="gx-a11y-row"><span>Tamanho do texto</span><div class="gx-seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="gx-a11y-row"><span>Animações</span><div class="gx-seg" data-pref="motion"><button type="button" data-v="on">Ligadas</button><button type="button" data-v="off">Desligadas</button></div></div>
+  <button type="button" class="gx-btn gx-btn-sm gx-btn-ghost gx-a11y-x" id="gxA11yX">Fechar</button>
+</div>
+<div class="gx-spacer" aria-hidden="true"></div>
+<span id="gx-main" tabindex="-1"></span>
+    <!-- Security Overlay -->
+    <div class="security-overlay" id="securityOverlay">
+        <div class="security-message">VIOLAÇÃO DE SEGURANÇA DETECTADA</div>
+        <div>TENTATIVA DE ACESSO NÃO AUTORIZADO</div>
+    </div>
+    
+    <!-- Matrix-style background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+    <div class="circuit-pattern"></div>
+    
+    <header>
+        <img class="brand-mark" src="/assets/brand/icons/favicon.svg" width="120" height="120" alt="Logo do XPhrase Generation">
+        <h1 class="glitch" data-text="XPHRASE GENERATION">XPHRASE GENERATION</h1>
+        <p class="tagline">Frases com sentido em português, inglês e alemão — memoráveis, gramaticais e mensuráveis</p>
+    </header>
+  
+    <div class="container">
+        <section class="project-overview">
+            <h2>VISÃO GERAL DO PROJETO</h2>
+            <p>O XPhrase Generation v2.0.0 é um gerador multilíngue de frases com sentido, gramaticalmente corretas e memoráveis em português, inglês e alemão. Em vez de juntar palavras aleatórias, ele constrói frases reais a partir de molduras semânticas e de uma gramática baseada em regras para cada idioma — e mede a entropia delas com exatidão.</p>
+            <p>Este projeto é:</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>100% PYTHON</h3>
+                    <p>Escrito inteiramente em Python para máxima eficiência e portabilidade.</p>
+                    <p>109.953 frases gramaticais por idioma, sorteadas de forma uniforme com um gerador aleatório criptograficamente seguro: exatamente 16,75 bits por frase, chegando a mais de 240 bits com três frases no estilo XPhrase.</p>
+                </div>
+                <div class="feature-card">
+                   <h3>COMPATÍVEL COM CLI</h3>
+					<p>Feito para a linha de comando do Linux e do Windows.</p>
+					<p>Escolha o idioma (pt, en, de ou mix), o estilo (natural ou xphrase) e de 1 a 3 frases por resultado.</p>
+					<p>Use --translate para ver a mesma ideia em português, inglês e alemão, e --entropy para ver a força exata de cada frase.</p>				
+                </div>
+                <div class="feature-card">
+                    <h3>VERSÃO WEB</h3>
+                    <p>A página web roda um espelho em JavaScript do motor gramatical em Python, que produz frases idênticas byte a byte, verificadas automaticamente na CI.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION XPHRASE GENERATION — ACCESS THE WEB VERSION -->
+        <section class="web-version">
+            <h2>XPHRASE GENERATION — ACESSE A VERSÃO WEB</h2>
+            <p>Veja diferentes formas de gerar suas frases. Gere frases agora mesmo!</p>
+            <p>Interface HTML (versão web)</p>			
+            <p>100% do projeto CLI convertido para o navegador</p>
+            <p>O mesmo método de geração de frases, mas no seu navegador</p>			
+            
+            <div class="button-group index-s1">
+                <a href="/xphrase-pt.html" target="_blank" class="live-demon-btn" id="liveDemonBtn">
+                    DEMONSTRAÇÃO AO VIVO
+                </a>
+            </div>
+        </section>
+        
+        <section class="features">
+            <h2>RECURSOS</h2>
+            <ul>
+                <li>Frases com sentido, com concordância, contrações, casos do alemão e ordem das palavras corretos</li>
+                <li>18 molduras semânticas: "X abre novas portas", "Sem X não há Y", "Todo grande Z começa com W"…</li>
+                <li>A mesma ideia em três idiomas (--translate)</li>
+                <li>Estilo natural ou estilo clássico XPhrase (símbolo aleatório + dígito entre as palavras, última letra maiúscula)</li>
+                <li>Aleatoriedade criptograficamente segura e entropia exata</li>
+            </ul>
+            
+            <div class="example-output" id="exampleOutput" aria-live="polite" role="status">
+                O conhecimento abre novas oportunidades.
+            </div>
+            
+            <div class="generator-section">
+                <button class="generate-btn" id="generateBtn">GERAR FRASE</button>
+            </div>
+        </section>
+        
+        <section class="requirements">
+            <h2>REQUISITOS</h2>
+            <p>O XPhrase Generation roda em:</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>PYTHON 3.8+</h3>
+                    <p>Nenhuma dependência externa necessária</p>
+                </div>
+                <div class="feature-card">
+                    <h3>LINUX</h3>
+                    <p>Compatível com Debian, Ubuntu, Arch e outras distribuições</p>
+                </div>
+                <div class="feature-card">
+                    <h3>WINDOWS</h3>
+                    <p>Funciona com PowerShell e CMD</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="usage">
+            <h2>INSTALAÇÃO NO LINUX</h2>
+            <p>Clone o repositório:</p>
+            <div class="code-block">
+                <code>git clone https://github.com/gerivanc/xphrase.git</code>			
+            </div>
+            <p>Entre na pasta do projeto:</p>
+            <div class="code-block">
+                <code>cd xphrase</code>				
+            </div>
+        </section>
+        
+        <section class="usage">
+            <h2>USO - INTERFACE DE LINHA DE COMANDO - CLI</h2>
+            <p>Após a instalação, vá até a pasta onde o repositório do XPhrase Generation foi instalado e escolha uma das opções a seguir para gerar as frases:</p>			
+            <p><strong>Idioma e quantidade ('--lang' / '--count')</strong>: cinco frases em inglês.</p>
+            <div class="code-block">
+                <code>PYTHONPATH=src python src/xphrase/main.py --lang en --count 5</code>
+            </div>
+            <p><strong>Tradução ('--translate')</strong>: a mesma ideia em português, inglês e alemão.</p>
+            <div class="code-block">
+                <code>PYTHONPATH=src python src/xphrase/main.py --translate</code>
+            </div>
+            <p><strong>Modo interativo ('--interactive')</strong>: gera frases únicas e múltiplas.</p>
+            <div class="code-block">
+                <code>PYTHONPATH=src python src/xphrase/main.py --interactive</code>
+            </div>
+            <p><strong>Força ('--sentences' / '--style' / '--entropy')</strong>: três frases no estilo XPhrase, só ASCII, com entropia exata.</p>
+            <div class="code-block">
+                <code>echo 'PYTHONPATH=src python src/xphrase/main.py "$@"' > xphrase.sh
+chmod +x xphrase.sh
+./xphrase.sh --sentences 3 --style xphrase --ascii --entropy</code>
+            </div>
+            <p><strong>Versão ('--version')</strong>: mostra qual versão do XPhrase Generation está instalada.</p>
+            <div class="code-block">
+                <code>echo 'PYTHONPATH=src python src/xphrase/main.py "$@"' > xphrase.sh
+chmod +x xphrase.sh
+./xphrase.sh --version</code>
+            </div>
+
+			<div class="index-s2">
+			  <div class="index-s3">
+				<p class="index-s4">
+				  🛠️ <strong>Para ver formas de gerar frases:</strong> consulte a seção de Interface de Linha de Comando (CLI) acima ou acesse o
+				  <a class="index-s5" href="https://github.com/gerivanc/xphrase/blob/main/README.md">
+					README
+				  </a>
+				</p>
+			  </div>
+			</div>
+        </section>
+        
+        <section class="word-bank">
+            <h2>ESPAÇO DE FRASES</h2>
+            <p>Léxicos paralelos e anotados gramaticalmente compartilham os mesmos conceitos, então cada frase existe nos três idiomas:</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="number">109,953</span>
+                    <span class="label">FRASES POR IDIOMA</span>
+                </div>
+                <div class="stat-card">
+                    <span class="number">18</span>
+                    <span class="label">MOLDURAS SEMÂNTICAS</span>
+                </div>
+                <div class="stat-card">
+                    <span class="number">16.75</span>
+                    <span class="label">BITS POR FRASE</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="generation-rules">
+            <h2>REGRAS DE GERAÇÃO</h2>
+            <ul>
+                <li>Um resultado tem de 1 a 3 frases, cada uma escolhida de forma uniforme entre todas as frases gramaticais</li>
+                <li>Dentro de uma moldura, toda combinação faz sentido</li>
+                <li>Estilo natural: frase com inicial maiúscula terminando em ponto</li>
+                <li>Estilo XPhrase: caractere especial aleatório + dígito entre as palavras, última letra maiúscula</li>
+            </ul>
+            
+            <p>Exemplos de resultado:</p>
+            <div class="code-block">
+                <code>Toda grande descoberta começa com uma pergunta.<br>Thanks to the internet, distance is no longer a barrier.<br>Dank$5des3+Internets!7können8)Menschen^2überall#0lerneN</code>
+            </div>
+        </section>
+                
+        <!-- SECTION SUPPORT AND CONTRIBUTIONS -->
+        <section class="support-contributions">
+            <h2>SUPORTE E CONTRIBUIÇÕES</h2>
+            <p>Encontrou um problema? Tem uma sugestão?</p>
+            
+            <div class="button-group index-s6">
+                <a href="https://github.com/gerivanc/xphrase/" target="_blank" class="generate-btn index-s7">
+                    GITHUB
+                </a>
+                <a href="https://github.com/gerivanc/xphrase/blob/main/src/xphrase/grammar.py" target="_blank" class="generate-btn index-s8">
+                    CÓDIGO-FONTE
+                </a>				
+                <a href="https://github.com/gerivanc/xphrase/blob/main/CONTRIBUTING.md" target="_blank" class="generate-btn index-s9">
+                    COMO CONTRIBUIR
+                </a>
+            </div>
+        </section>
+    </div>
+    
+    
+    
+	<script src="/xphrase-data.js"></script>
+	<script src="/xphrase-engine.js"></script>
+	<script src="/assets/js/index-pt-1.js?v=2"></script>
+<footer class="gx-foot gx-k">
+  <div class="gx-wrap">
+    <p class="gx-foot-quote">“Solte a criatividade — crie frases únicas com o XPhrase!”</p>
+    <div class="gx-foot-grid">
+      <div class="gx-foot-brand"><a class="gx-brand" href="/index-pt.html" aria-label="XPhrase — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg><span>X<em>PHRASE</em></span></a><p>Frases com sentido em português, inglês e alemão — memoráveis, gramaticais e mensuráveis.</p></div>
+      <nav aria-label="XPhrase"><h2 class="gx-foot-h">XPhrase</h2><ul class="gx-foot-list"><li><a href="/xphrase-pt.html">💬 Gerador de frases</a></li><li><a href="/index-pt.html">Visão geral do projeto</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/XPHRASECALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li><li><a href="https://pypi.org/project/xphrase/" target="_blank" rel="noopener noreferrer">Pacote no PyPI ↗</a></li></ul></nav>
+      <nav aria-label="Repositório"><h2 class="gx-foot-h">Repositório</h2><ul class="gx-foot-list"><li><a href="https://github.com/gerivanc/xphrase" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/issues" target="_blank" rel="noopener noreferrer">Relatar um problema ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Política de segurança ↗</a></li><li><a href="https://github.com/gerivanc/xphrase/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licença MIT ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="gx-foot-h">gerivan.me</h2><ul class="gx-foot-list"><li><a href="https://gerivan.me/index-pt.html">🏠 Todos os projetos</a></li><li><a href="https://gerivan.me/privacy.html?lang=pt">🔒 Política de Privacidade</a></li><li><a href="https://gerivan.me/terms.html?lang=pt">📄 Termos de Uso</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=pt">🤝 Código de Conduta</a></li><li><a href="mailto:ask@gerivan.me">✉️ ask@gerivan.me</a></li></ul></nav>
+    </div>
+    <p class="gx-foot-lang"><a href="index.html" hreflang="en" lang="en">🇺🇸 English version</a> · <span aria-current="page">🇧🇷 Português — você está aqui</span></p>
+    <p class="gx-foot-motto">Programe com propósito. Construa com paixão. Compartilhe com o mundo.</p>
+    <p class="gx-foot-copy">© 2025–<span id="gxYear">2026</span> Gerivan Costa dos Santos · XPhrase Generation · Licença MIT</p>
+    <p class="gx-foot-keys"><kbd>L</kbd> idioma · <kbd>A</kbd> opções de exibição · <kbd>Home</kbd> topo</p>
+  </div>
+  <a class="gx-totop" href="#" aria-label="Voltar ao topo">︿</a>
+  <p class="gx-toast" id="gxToast" role="status" aria-live="polite"></p>
+</footer>
+<div class="gx-pwa gx-frame gx-k" id="gxPwa" role="dialog" aria-modal="false" aria-labelledby="gxPwaT" aria-describedby="gxPwaP" hidden>
+  <div class="gx-pwa-top">
+    <svg class="gx-pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M140 256H196M316 256H372"/><path class="b-h" d="M180 136L332 376M332 136L180 376"/></svg>
+    <div class="gx-pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="false">EN</button><button type="button" data-pl="pt" aria-pressed="true">PT</button></div>
+    <button type="button" class="gx-pwa-x" id="gxPwaX" aria-label="Fechar">✕</button>
+  </div>
+  <p class="gx-pwa-t" id="gxPwaT">Instalar o XPhrase</p>
+  <p class="gx-pwa-p" id="gxPwaP"></p>
+  <ul class="gx-pwa-perks" id="gxPwaPerks"></ul>
+  <p class="gx-pwa-p" id="gxPwaHow" hidden></p>
+  <div class="gx-pwa-btns"><button type="button" class="gx-btn" id="gxPwaYes">⤓ Instalar o aplicativo</button><button type="button" class="gx-btn gx-btn-ghost" id="gxPwaNo">Agora não</button></div>
+</div>
+<script type="application/json" id="gxPwaCfg">{"key": "xphrase", "name": "XPhrase", "emoji": "💬", "perks": {"en": ["⚡ Opens in its own window — fast and distraction-free", "📴 Works offline after the first visit", "🔒 Phrases are generated locally and never leave your device"], "pt": ["⚡ Abre na própria janela — rápido e sem distrações", "📴 Funciona offline depois da primeira visita", "🔒 As frases são geradas localmente e nunca saem do seu dispositivo"]}}</script>
+</body>
+</html>
