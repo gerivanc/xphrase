@@ -143,6 +143,11 @@ html { scroll-padding-top: calc(var(--gx-hdr) + 12px); }
 .gx-foot-list a { text-decoration: none; } .gx-foot-list a:hover { text-decoration: underline; }
 .gx-foot-lang { margin-top: 1.6rem; text-align: center; color: var(--gx-mute); }
 .gx-foot-motto { margin-top: 1.4rem; text-align: center; font: 700 .85rem var(--gx-f-disp); letter-spacing: .15em; text-transform: uppercase; color: var(--gx-c); }
+.gx-foot-h2 { margin-top: 1.6rem; }
+.gx-foot-eco { color: var(--gx-mute); line-height: 1.7; }
+.gx-foot-eco a, .gx-foot-orbit a { text-decoration: underline; text-underline-offset: 3px; }
+.gx-foot-orbit { margin: 1.4rem auto 0; max-width: 860px; text-align: center; color: var(--gx-text); font-size: 1.05rem; line-height: 1.7; text-wrap: balance; }
+.gx-foot-orbit a { font-weight: 700; }
 .gx-foot-copy, .gx-foot-keys { margin-top: .7rem; text-align: center; color: var(--gx-dim); font-size: .95rem; }
 .gx-totop { position: fixed; right: 18px; bottom: 18px; z-index: 900; width: 50px; height: 50px; display: grid; place-items: center; color: #001218; background: var(--gx-c); text-decoration: none; font-size: 1.2rem; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .3s, transform .3s; }
 .gx-totop:hover { color: #001218; }

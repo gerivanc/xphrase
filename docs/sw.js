@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'xphrase-brand-1';
+const CACHE_VERSION = 'xphrase-brand-2';
 const ASSETS = [
     "/",
     "/index-pt.html",
@@ -19,7 +19,7 @@ const ASSETS = [
     "/xphrase-pt.html",
     "/xphrase.html",
     "/assets/brand/brand-prefs.js?v=1",
-    "/assets/brand/brand.css?v=1",
+    "/assets/brand/brand.css?v=3",
     "/assets/brand/brand.js?v=1",
     "/assets/brand/fonts/OFL-AtkinsonHyperlegible.txt",
     "/assets/brand/fonts/OFL-JetBrainsMono.txt",
